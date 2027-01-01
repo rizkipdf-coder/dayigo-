@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "brand": "DayiGO!",
+  "architectureVersion": "3.0.0-automation-first",
+  "schemaVersion": "3.0.0",
+  "apiVersion": "3.0.2-v234-hardened",
+  "env": "STAGING",
+  "productionWriteUnlocked": false,
+  "timestamp": "2027-01-01T10:42:38.722Z"
+}
