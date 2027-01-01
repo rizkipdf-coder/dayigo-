@@ -68,7 +68,7 @@ jobs:
 
           async function run() {
             const sep = url.includes('?') ? '&' : '?';
-            const res = await fetch(url + sep + 'action=all', {
+            const res = await fetch(url + sep + 't=' + Date.now(), {
               redirect: 'follow',
               headers: { 'User-Agent': 'DayiGO-GitHub-Sync/1.0' }
             });
