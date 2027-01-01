@@ -1,5 +1,5 @@
-/* DayiGO! v257 Offline-First Service Worker (Zero-Cost Mobile PWA) */
-const CACHE_NAME = 'dayigo-shell-v257';
+/* DayiGO! v258 Offline-First Service Worker (Zero-Cost Mobile PWA) */
+const CACHE_NAME = 'dayigo-shell-v258';
 const APP_SHELL = [
   './',
   './index.html',
