@@ -1,0 +1,26 @@
+{
+  "name": "DayiGO! — Independent Daily Culture",
+  "short_name": "DayiGO!",
+  "description": "Independent Daily Culture — Spin, Finds, Spill, Side B, Arcade, dan Paspor harian dari Jakarta.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080C1C",
+  "theme_color": "#080C1C",
+  "lang": "id-ID",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./dayigo-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
