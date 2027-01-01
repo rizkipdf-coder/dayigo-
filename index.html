@@ -8310,11 +8310,923 @@
   });
 })();
 </script>
+
+  <style id="dg-v263-ui-master">
+    /* =====================================================================
+       DayiGO! v263 Master Dark-Mode & Layout System
+       Fixes ALL verified issues across: Header/Ticker, Frontpage, Spin,
+       Finds, Spill, Side B, Arcade, Paspor, #dgReaderModal, #modalContent,
+       Floating Buttons, and #toast.
+       Leaves Light Mode (body.bright-mode) untouched.
+       ===================================================================== */
+
+    /* 1. Base Canvas & Semantic Tokens */
+    html.dark,
+    html.dark body,
+    body.dark,
+    body.night-mode {
+      --dg-paper: #0E111B;
+      --dg-surface: #151A28;
+      --dg-card: #181E2E;
+      --dg-card-alt: #1F263A;
+      --dg-ink: #FAF5E8;
+      --dg-ink-soft: rgba(250, 245, 232, 0.78);
+      --dg-border: rgba(250, 245, 232, 0.24);
+      background-color: #0E111B !important;
+      color: #FAF5E8 !important;
+    }
+
+    /* 2. Global Header, Marquee, Ticker (#hwMeta), Theme Toggles */
+    html.dark .dg-v201-header-wrap,
+    body.dark .dg-v201-header-wrap,
+    body.night-mode .dg-v201-header-wrap,
+    html.dark .dg-v201-mast,
+    body.dark .dg-v201-mast,
+    body.night-mode .dg-v201-mast {
+      background-color: #0E111B !important;
+      border-bottom-color: rgba(250, 245, 232, 0.20) !important;
+      color: #FAF5E8 !important;
+    }
+    html.dark .dg-v201-ticker,
+    body.dark .dg-v201-ticker,
+    body.night-mode .dg-v201-ticker {
+      background-color: #141A29 !important;
+      color: #FAF5E8 !important;
+      border-bottom-color: rgba(250, 245, 232, 0.16) !important;
+    }
+    html.dark .dg-v201-ticker *,
+    body.dark .dg-v201-ticker *,
+    body.night-mode .dg-v201-ticker * {
+      color: #FAF5E8 !important;
+    }
+    html.dark #hwMeta,
+    body.dark #hwMeta,
+    body.night-mode #hwMeta {
+      color: #D8FF3E !important;
+    }
+    html.dark #btnThemeToggle,
+    body.dark #btnThemeToggle,
+    body.night-mode #btnThemeToggle,
+    html.dark #btnLowbat,
+    body.dark #btnLowbat,
+    body.night-mode #btnLowbat {
+      background-color: #1B2235 !important;
+      color: #F7B500 !important;
+      border-color: rgba(250, 245, 232, 0.28) !important;
+    }
+
+    /* 3. Tab Headings & Subtitles (overrides L699 #tab-* > div:first-child h2/p !important) */
+    html.dark #tab-radar > div:first-child h2,
+    body.dark #tab-radar > div:first-child h2,
+    body.night-mode #tab-radar > div:first-child h2,
+    html.dark #tab-spill > div:first-child h2,
+    body.dark #tab-spill > div:first-child h2,
+    body.night-mode #tab-spill > div:first-child h2,
+    html.dark #tab-nunggu > div:first-child h2,
+    body.dark #tab-nunggu > div:first-child h2,
+    body.night-mode #tab-nunggu > div:first-child h2,
+    html.dark #tab-passport > div:first-child h2,
+    body.dark #tab-passport > div:first-child h2,
+    body.night-mode #tab-passport > div:first-child h2,
+    html.dark #tab-kocok > div:first-child h2,
+    body.dark #tab-kocok > div:first-child h2,
+    body.night-mode #tab-kocok > div:first-child h2 {
+      color: #FAF5E8 !important;
+    }
+    html.dark #tab-radar > div:first-child p,
+    body.dark #tab-radar > div:first-child p,
+    body.night-mode #tab-radar > div:first-child p,
+    html.dark #tab-spill > div:first-child p,
+    body.dark #tab-spill > div:first-child p,
+    body.night-mode #tab-spill > div:first-child p,
+    html.dark #tab-nunggu > div:first-child p,
+    body.dark #tab-nunggu > div:first-child p,
+    body.night-mode #tab-nunggu > div:first-child p,
+    html.dark #tab-passport > div:first-child p,
+    body.dark #tab-passport > div:first-child p,
+    body.night-mode #tab-passport > div:first-child p,
+    html.dark #tab-kocok > div:first-child p,
+    body.dark #tab-kocok > div:first-child p,
+    body.night-mode #tab-kocok > div:first-child p {
+      color: rgba(250, 245, 232, 0.78) !important;
+    }
+
+    /* 4. Global Headings Fallback (safe for dark canvas; overridden below for light/cream cards) */
+    html.dark h1, html.dark h2, html.dark h3, html.dark h4,
+    body.dark h1, body.dark h2, body.dark h3, body.dark h4,
+    body.night-mode h1, body.night-mode h2, body.night-mode h3, body.night-mode h4 {
+      color: #FAF5E8;
+    }
+
+    /* 5. Global Dark-Ink Tailwind Helpers -> Cream on dark canvas */
+    html.dark [class*="text-[#080C1C]"],
+    body.dark [class*="text-[#080C1C]"],
+    body.night-mode [class*="text-[#080C1C]"],
+    html.dark [class*="text-[#0B1220]"],
+    body.dark [class*="text-[#0B1220]"],
+    body.night-mode [class*="text-[#0B1220]"],
+    html.dark [class*="text-[#060B16]"],
+    body.dark [class*="text-[#060B16]"],
+    body.night-mode [class*="text-[#060B16]"] {
+      color: #FAF5E8 !important;
+    }
+    html.dark [class*="text-[#080C1C]/"],
+    body.dark [class*="text-[#080C1C]/"],
+    body.night-mode [class*="text-[#080C1C]/"] {
+      color: rgba(250, 245, 232, 0.78) !important;
+    }
+
+    /* 6. Accent & Light/Cream Card Text Restoration (full dark + night-mode parity) */
+    html.dark [class*="bg-[#F7B500]"], body.dark [class*="bg-[#F7B500]"], body.night-mode [class*="bg-[#F7B500]"],
+    html.dark [class*="bg-[#F2B93C]"], body.dark [class*="bg-[#F2B93C]"], body.night-mode [class*="bg-[#F2B93C]"],
+    html.dark [class*="bg-[#C9F53B]"], body.dark [class*="bg-[#C9F53B]"], body.night-mode [class*="bg-[#C9F53B]"],
+    html.dark [class*="bg-[#D8FF3E]"], body.dark [class*="bg-[#D8FF3E]"], body.night-mode [class*="bg-[#D8FF3E]"],
+    html.dark [class*="bg-[#D9F99D]"], body.dark [class*="bg-[#D9F99D]"], body.night-mode [class*="bg-[#D9F99D]"],
+    html.dark [class*="bg-[#FFE45E]"], body.dark [class*="bg-[#FFE45E]"], body.night-mode [class*="bg-[#FFE45E]"],
+    html.dark [class*="bg-[#FAF5E8]"], body.dark [class*="bg-[#FAF5E8]"], body.night-mode [class*="bg-[#FAF5E8]"],
+    html.dark [class*="bg-[#FCF7E3]"], body.dark [class*="bg-[#FCF7E3]"], body.night-mode [class*="bg-[#FCF7E3]"],
+    html.dark [class*="bg-[#F5EFE0]"], body.dark [class*="bg-[#F5EFE0]"], body.night-mode [class*="bg-[#F5EFE0]"],
+    html.dark [class*="bg-[#F1EBD9]"], body.dark [class*="bg-[#F1EBD9]"], body.night-mode [class*="bg-[#F1EBD9]"],
+    html.dark [class*="bg-[#EFE7D1]"], body.dark [class*="bg-[#EFE7D1]"], body.night-mode [class*="bg-[#EFE7D1]"],
+    html.dark [class*="bg-[#EAE2CC]"], body.dark [class*="bg-[#EAE2CC]"], body.night-mode [class*="bg-[#EAE2CC]"],
+    html.dark .bg-white, body.dark .bg-white, body.night-mode .bg-white {
+      color: #080C1C !important;
+    }
+    html.dark [class*="bg-[#F7B500]"] *, body.dark [class*="bg-[#F7B500]"] *, body.night-mode [class*="bg-[#F7B500]"] *,
+    html.dark [class*="bg-[#F2B93C]"] *, body.dark [class*="bg-[#F2B93C]"] *, body.night-mode [class*="bg-[#F2B93C]"] *,
+    html.dark [class*="bg-[#C9F53B]"] *, body.dark [class*="bg-[#C9F53B]"] *, body.night-mode [class*="bg-[#C9F53B]"] *,
+    html.dark [class*="bg-[#D8FF3E]"] *, body.dark [class*="bg-[#D8FF3E]"] *, body.night-mode [class*="bg-[#D8FF3E]"] *,
+    html.dark [class*="bg-[#D9F99D]"] *, body.dark [class*="bg-[#D9F99D]"] *, body.night-mode [class*="bg-[#D9F99D]"] *,
+    html.dark [class*="bg-[#FFE45E]"] *, body.dark [class*="bg-[#FFE45E]"] *, body.night-mode [class*="bg-[#FFE45E]"] *,
+    html.dark [class*="bg-[#FAF5E8]"] *, body.dark [class*="bg-[#FAF5E8]"] *, body.night-mode [class*="bg-[#FAF5E8]"] *,
+    html.dark [class*="bg-[#FCF7E3]"] *, body.dark [class*="bg-[#FCF7E3]"] *, body.night-mode [class*="bg-[#FCF7E3]"] *,
+    html.dark [class*="bg-[#F5EFE0]"] *, body.dark [class*="bg-[#F5EFE0]"] *, body.night-mode [class*="bg-[#F5EFE0]"] *,
+    html.dark [class*="bg-[#F1EBD9]"] *, body.dark [class*="bg-[#F1EBD9]"] *, body.night-mode [class*="bg-[#F1EBD9]"] *,
+    html.dark [class*="bg-[#EFE7D1]"] *, body.dark [class*="bg-[#EFE7D1]"] *, body.night-mode [class*="bg-[#EFE7D1]"] *,
+    html.dark [class*="bg-[#EAE2CC]"] *, body.dark [class*="bg-[#EAE2CC]"] *, body.night-mode [class*="bg-[#EAE2CC]"] *,
+    html.dark .bg-white *, body.dark .bg-white *, body.night-mode .bg-white * {
+      color: #080C1C !important;
+    }
+
+    /* 7. Preserve dark-ink inside ALL .dg-unread-pill (• BARU lime pill) */
+    html.dark .dg-unread-pill,
+    body.dark .dg-unread-pill,
+    body.night-mode .dg-unread-pill {
+      background: #D8FF3E !important;
+      color: #080C1C !important;
+      border-color: #080C1C !important;
+    }
+    html.dark .dg-unread-pill *,
+    body.dark .dg-unread-pill *,
+    body.night-mode .dg-unread-pill * {
+      color: #080C1C !important;
+    }
+    html.dark .dg-unread-dot,
+    body.dark .dg-unread-dot,
+    body.night-mode .dg-unread-dot {
+      background: #080C1C !important;
+    }
+
+    /* 8. Global Inputs & Selects */
+    html.dark input[type="search"],
+    html.dark input[type="text"],
+    html.dark textarea,
+    body.dark input[type="search"],
+    body.dark input[type="text"],
+    body.dark textarea,
+    body.night-mode input[type="search"],
+    body.night-mode input[type="text"],
+    body.night-mode textarea {
+      background: #141A29 !important;
+      background-color: #141A29 !important;
+      color: #FAF5E8 !important;
+      border-color: rgba(250, 245, 232, 0.28) !important;
+    }
+    html.dark input::placeholder,
+    html.dark input::-webkit-input-placeholder,
+    body.dark input::placeholder,
+    body.dark input::-webkit-input-placeholder,
+    body.night-mode input::placeholder,
+    body.night-mode input::-webkit-input-placeholder {
+      color: rgba(250, 245, 232, 0.58) !important;
+      opacity: 1 !important;
+    }
+    html.dark #spillSearch,
+    body.dark #spillSearch,
+    body.night-mode #spillSearch,
+    html.dark #tab-spill input[type="search"],
+    body.dark #tab-spill input[type="search"],
+    body.night-mode #tab-spill input[type="search"],
+    html.dark #radarSearch,
+    body.dark #radarSearch,
+    body.night-mode #radarSearch,
+    html.dark #tab-radar input[type="search"],
+    body.dark #tab-radar input[type="search"],
+    body.night-mode #tab-radar input[type="search"],
+    html.dark #tab-audio input[type="search"],
+    body.dark #tab-audio input[type="search"],
+    body.night-mode #tab-audio input[type="search"] {
+      background: #141A29 !important;
+      background-color: #141A29 !important;
+      color: #FAF5E8 !important;
+      border-color: rgba(250, 245, 232, 0.28) !important;
+    }
+    html.dark #spillSearch::placeholder,
+    html.dark #spillSearch::-webkit-input-placeholder,
+    body.dark #spillSearch::placeholder,
+    body.dark #spillSearch::-webkit-input-placeholder,
+    body.night-mode #spillSearch::placeholder,
+    body.night-mode #spillSearch::-webkit-input-placeholder,
+    html.dark #radarSearch::placeholder,
+    html.dark #radarSearch::-webkit-input-placeholder,
+    body.dark #radarSearch::placeholder,
+    body.dark #radarSearch::-webkit-input-placeholder,
+    body.night-mode #radarSearch::placeholder,
+    body.night-mode #radarSearch::-webkit-input-placeholder {
+      color: rgba(250, 245, 232, 0.58) !important;
+      opacity: 1 !important;
+    }
+    html.dark select,
+    body.dark select,
+    body.night-mode select {
+      background-color: #FAF5E8 !important;
+      color: #080C1C !important;
+      border-color: #080C1C !important;
+    }
+
+    /* 9. Frontpage Fixes (03 • LISTEN Side B band, Tebet Eco Park lime hover, Open -> pill, RIGHT NOW border) */
+    html.dark #tab-frontpage .dg-sideb-band,
+    body.dark #tab-frontpage .dg-sideb-band,
+    body.night-mode #tab-frontpage .dg-sideb-band {
+      background-color: #0E111B !important;
+      color: #FAF5E8 !important;
+      border-color: rgba(250, 245, 232, 0.28) !important;
+    }
+    html.dark #tab-frontpage .dg-sideb-band h2,
+    body.dark #tab-frontpage .dg-sideb-band h2,
+    body.night-mode #tab-frontpage .dg-sideb-band h2,
+    html.dark #tab-frontpage .dg-sideb-band h3,
+    body.dark #tab-frontpage .dg-sideb-band h3,
+    body.night-mode #tab-frontpage .dg-sideb-band h3 {
+      color: #FAF5E8 !important;
+    }
+    html.dark #fpSideB .dg-sideb-track,
+    body.dark #fpSideB .dg-sideb-track,
+    body.night-mode #fpSideB .dg-sideb-track {
+      color: #FAF5E8 !important;
+      border-bottom-color: rgba(250, 245, 232, 0.16) !important;
+    }
+    html.dark #tab-frontpage .dg-sideb-band .dg-sec-link,
+    body.dark #tab-frontpage .dg-sideb-band .dg-sec-link,
+    body.night-mode #tab-frontpage .dg-sideb-band .dg-sec-link {
+      color: #D8FF3E !important;
+      border-color: #D8FF3E !important;
+    }
+    html.dark #tab-frontpage .dg-ticket:hover,
+    body.dark #tab-frontpage .dg-ticket:hover,
+    body.night-mode #tab-frontpage .dg-ticket:hover,
+    html.dark #tab-frontpage .dg-ticket:active,
+    body.dark #tab-frontpage .dg-ticket:active,
+    body.night-mode #tab-frontpage .dg-ticket:active {
+      background: #D8FF3E !important;
+      color: #080C1C !important;
+    }
+    html.dark #tab-frontpage .dg-ticket:hover *,
+    body.dark #tab-frontpage .dg-ticket:hover *,
+    body.night-mode #tab-frontpage .dg-ticket:hover *,
+    html.dark #tab-frontpage .dg-ticket:active *,
+    body.dark #tab-frontpage .dg-ticket:active *,
+    body.night-mode #tab-frontpage .dg-ticket:active * {
+      color: #080C1C !important;
+    }
+    /* Ensure Light Mode hover on .dg-ticket also keeps dark ink */
+    #tab-frontpage .dg-ticket:hover *,
+    #tab-frontpage .dg-ticket:active * {
+      color: #080C1C !important;
+    }
+    html.dark .dg-v201-btn-dark,
+    body.dark .dg-v201-btn-dark,
+    body.night-mode .dg-v201-btn-dark {
+      background: #D8FF3E !important;
+      color: #080C1C !important;
+      border-color: #080C1C !important;
+    }
+    html.dark .dg-v201-btn-dark *,
+    body.dark .dg-v201-btn-dark *,
+    body.night-mode .dg-v201-btn-dark * {
+      color: #080C1C !important;
+    }
+    html.dark #tab-frontpage .dg-rightnow,
+    body.dark #tab-frontpage .dg-rightnow,
+    body.night-mode #tab-frontpage .dg-rightnow {
+      border-color: rgba(250, 245, 232, 0.24) !important;
+      box-shadow: 4px 4px 0 rgba(250, 245, 232, 0.14) !important;
+    }
+
+    /* 10. Finds (#tab-radar): SAVED FOR LATER, URUTKAN, < Rp50rb, area label */
+    html.dark #wishlistSection,
+    body.dark #wishlistSection,
+    body.night-mode #wishlistSection {
+      background-color: #181E2E !important;
+      border-color: rgba(250, 245, 232, 0.22) !important;
+      color: #FAF5E8 !important;
+    }
+    html.dark #wishlistSection h3,
+    body.dark #wishlistSection h3,
+    body.night-mode #wishlistSection h3 {
+      color: #FF78B4 !important;
+    }
+    html.dark #wishlistSection p,
+    body.dark #wishlistSection p,
+    body.night-mode #wishlistSection p {
+      color: rgba(250, 245, 232, 0.78) !important;
+    }
+    html.dark #wishlistCountBadge,
+    body.dark #wishlistCountBadge,
+    body.night-mode #wishlistCountBadge {
+      background-color: #F7B500 !important;
+      color: #080C1C !important;
+    }
+    html.dark #tab-radar .dg-sort-label,
+    body.dark #tab-radar .dg-sort-label,
+    body.night-mode #tab-radar .dg-sort-label {
+      color: rgba(250, 245, 232, 0.78) !important;
+    }
+    html.dark #tab-radar .dg-sort-pill,
+    body.dark #tab-radar .dg-sort-pill,
+    body.night-mode #tab-radar .dg-sort-pill {
+      background: #FAF5E8 !important;
+      color: #080C1C !important;
+      border-color: rgba(250, 245, 232, 0.35) !important;
+    }
+    html.dark #tab-radar .dg-sort-pill.is-active,
+    body.dark #tab-radar .dg-sort-pill.is-active,
+    body.night-mode #tab-radar .dg-sort-pill.is-active {
+      background: #F7B500 !important;
+      color: #080C1C !important;
+    }
+    html.dark #tab-radar [class*="bg-[#F7B500]/"],
+    body.dark #tab-radar [class*="bg-[#F7B500]/"],
+    body.night-mode #tab-radar [class*="bg-[#F7B500]/"] {
+      background-color: #F7B500 !important;
+      color: #080C1C !important;
+    }
+    html.dark #tab-radar .riso-card,
+    body.dark #tab-radar .riso-card,
+    body.night-mode #tab-radar .riso-card {
+      background-color: #181E2E !important;
+      border-color: rgba(250, 245, 232, 0.22) !important;
+      color: #FAF5E8 !important;
+    }
+    html.dark #tab-radar .riso-card h3,
+    html.dark #tab-radar .riso-card h4,
+    body.dark #tab-radar .riso-card h3,
+    body.dark #tab-radar .riso-card h4,
+    body.night-mode #tab-radar .riso-card h3,
+    body.night-mode #tab-radar .riso-card h4 {
+      color: #FAF5E8 !important;
+    }
+    html.dark #tab-radar .riso-card [class*="text-[#080C1C]/"],
+    body.dark #tab-radar .riso-card [class*="text-[#080C1C]/"],
+    body.night-mode #tab-radar .riso-card [class*="text-[#080C1C]/"] {
+      color: rgba(250, 245, 232, 0.78) !important;
+    }
+    /* Keep dark ink inside yellow/lime/cream badges inside Finds dark cards */
+    html.dark #tab-radar .riso-card [class*="bg-[#F7B500]"],
+    body.dark #tab-radar .riso-card [class*="bg-[#F7B500]"],
+    body.night-mode #tab-radar .riso-card [class*="bg-[#F7B500]"],
+    html.dark #tab-radar .riso-card [class*="bg-[#FAF5E8]"],
+    body.dark #tab-radar .riso-card [class*="bg-[#FAF5E8]"],
+    body.night-mode #tab-radar .riso-card [class*="bg-[#FAF5E8]"] {
+      color: #080C1C !important;
+    }
+
+    /* 11. Spin (#tab-kocok): keep #rouletteStage cream poster stage with dark ink */
+    html.dark #rouletteStage.poster-stage-bg,
+    body.dark #rouletteStage.poster-stage-bg,
+    body.night-mode #rouletteStage.poster-stage-bg {
+      background-color: #FCF7E3 !important;
+      color: #080C1C !important;
+    }
+    html.dark #rouletteStage.poster-stage-bg h2,
+    html.dark #rouletteStage.poster-stage-bg h3,
+    html.dark #rouletteStage.poster-stage-bg [class*="text-[#080C1C]"],
+    body.dark #rouletteStage.poster-stage-bg h2,
+    body.dark #rouletteStage.poster-stage-bg h3,
+    body.dark #rouletteStage.poster-stage-bg [class*="text-[#080C1C]"],
+    body.night-mode #rouletteStage.poster-stage-bg h2,
+    body.night-mode #rouletteStage.poster-stage-bg h3,
+    body.night-mode #rouletteStage.poster-stage-bg [class*="text-[#080C1C]"] {
+      color: #080C1C !important;
+    }
+    html.dark #rouletteStage.poster-stage-bg [class*="text-[#080C1C]/"],
+    body.dark #rouletteStage.poster-stage-bg [class*="text-[#080C1C]/"],
+    body.night-mode #rouletteStage.poster-stage-bg [class*="text-[#080C1C]/"] {
+      color: rgba(8, 12, 28, 0.72) !important;
+    }
+
+    /* 12. Side B (#tab-audio): keep cream-card headings readable when not .dg-sb-night */
+    html.dark #tab-audio:not(.dg-sb-night) .dg-a360-title,
+    body.dark #tab-audio:not(.dg-sb-night) .dg-a360-title,
+    body.night-mode #tab-audio:not(.dg-sb-night) .dg-a360-title,
+    html.dark #tab-audio:not(.dg-sb-night) .dg-kamus-term,
+    body.dark #tab-audio:not(.dg-sb-night) .dg-kamus-term,
+    body.night-mode #tab-audio:not(.dg-sb-night) .dg-kamus-term,
+    html.dark #tab-audio:not(.dg-sb-night) .dg-ch-card h4,
+    body.dark #tab-audio:not(.dg-sb-night) .dg-ch-card h4,
+    body.night-mode #tab-audio:not(.dg-sb-night) .dg-ch-card h4,
+    html.dark #tab-audio:not(.dg-sb-night) .dg-ch-alb-title,
+    body.dark #tab-audio:not(.dg-sb-night) .dg-ch-alb-title,
+    body.night-mode #tab-audio:not(.dg-sb-night) .dg-ch-alb-title,
+    html.dark #tab-audio:not(.dg-sb-night) .dg-tape-sleeve h4,
+    body.dark #tab-audio:not(.dg-sb-night) .dg-tape-sleeve h4,
+    body.night-mode #tab-audio:not(.dg-sb-night) .dg-tape-sleeve h4,
+    html.dark #tab-audio:not(.dg-sb-night) .dg-sb-tactile-drawer #dgVinylTitle,
+    body.dark #tab-audio:not(.dg-sb-night) .dg-sb-tactile-drawer #dgVinylTitle,
+    body.night-mode #tab-audio:not(.dg-sb-night) .dg-sb-tactile-drawer #dgVinylTitle {
+      color: #080C1C !important;
+    }
+    html.dark #tab-audio:not(.dg-sb-night) .dg-a360-drawer input[type="text"],
+    body.dark #tab-audio:not(.dg-sb-night) .dg-a360-drawer input[type="text"],
+    body.night-mode #tab-audio:not(.dg-sb-night) .dg-a360-drawer input[type="text"] {
+      background-color: #FAF5E8 !important;
+      color: #080C1C !important;
+      border-color: #080C1C !important;
+    }
+    html.dark #tab-audio:not(.dg-sb-night) .dg-a360-drawer input[type="text"]::placeholder,
+    body.dark #tab-audio:not(.dg-sb-night) .dg-a360-drawer input[type="text"]::placeholder,
+    body.night-mode #tab-audio:not(.dg-sb-night) .dg-a360-drawer input[type="text"]::placeholder {
+      color: rgba(8, 12, 28, 0.45) !important;
+    }
+
+    /* 13. Paspor (#tab-passport): #playbookPassportTracker */
+    html.dark #playbookPassportTracker,
+    body.dark #playbookPassportTracker,
+    body.night-mode #playbookPassportTracker {
+      background-color: #181E2E !important;
+      border-color: rgba(250, 245, 232, 0.22) !important;
+      color: #FAF5E8 !important;
+    }
+    html.dark #playbookPassportTracker *,
+    body.dark #playbookPassportTracker *,
+    body.night-mode #playbookPassportTracker * {
+      color: #FAF5E8 !important;
+    }
+    html.dark #playbookPassportTracker [class*="text-[#1D63B8]"],
+    body.dark #playbookPassportTracker [class*="text-[#1D63B8]"],
+    body.night-mode #playbookPassportTracker [class*="text-[#1D63B8]"] {
+      color: #7EB5FF !important;
+    }
+    html.dark #playbookPassportTracker button[class*="bg-[#F7B500]"],
+    html.dark #playbookPassportTracker button[class*="bg-[#F7B500]"] *,
+    html.dark #playbookPassportTracker button[class*="bg-[#FAF5E8]"],
+    html.dark #playbookPassportTracker span[class*="bg-[#FAF5E8]"],
+    body.dark #playbookPassportTracker button[class*="bg-[#F7B500]"],
+    body.dark #playbookPassportTracker button[class*="bg-[#F7B500]"] *,
+    body.dark #playbookPassportTracker button[class*="bg-[#FAF5E8]"],
+    body.dark #playbookPassportTracker span[class*="bg-[#FAF5E8]"],
+    body.night-mode #playbookPassportTracker button[class*="bg-[#F7B500]"],
+    body.night-mode #playbookPassportTracker button[class*="bg-[#F7B500]"] *,
+    body.night-mode #playbookPassportTracker button[class*="bg-[#FAF5E8]"],
+    body.night-mode #playbookPassportTracker span[class*="bg-[#FAF5E8]"] {
+      color: #080C1C !important;
+    }
+
+    /* 14. Reader Modal (#dgReaderModal) — NO blunt wildcard * rule! */
+    html.dark #dgReaderModal .dg-reader-sheet,
+    body.dark #dgReaderModal .dg-reader-sheet,
+    body.night-mode #dgReaderModal .dg-reader-sheet {
+      background-color: #FAF5E8 !important;
+      color: #080C1C !important;
+    }
+    html.dark #dgReaderModal .dg-reader-top,
+    body.dark #dgReaderModal .dg-reader-top,
+    body.night-mode #dgReaderModal .dg-reader-top {
+      background: #080C1C !important;
+      color: #FAF5E8 !important;
+    }
+    html.dark #dgReaderModal .dg-reader-meta,
+    body.dark #dgReaderModal .dg-reader-meta,
+    body.night-mode #dgReaderModal .dg-reader-meta {
+      color: #F6B91A !important;
+    }
+    html.dark #dgReaderModal .dg-reader-iconbtn,
+    body.dark #dgReaderModal .dg-reader-iconbtn,
+    body.night-mode #dgReaderModal .dg-reader-iconbtn,
+    html.dark #dgReaderModal .dg-reader-iconbtn *,
+    body.dark #dgReaderModal .dg-reader-iconbtn *,
+    body.night-mode #dgReaderModal .dg-reader-iconbtn * {
+      color: #FAF5E8 !important;
+    }
+    html.dark #dgReaderModal .dg-reader-iconbtn.is-saved,
+    body.dark #dgReaderModal .dg-reader-iconbtn.is-saved,
+    body.night-mode #dgReaderModal .dg-reader-iconbtn.is-saved,
+    html.dark #dgReaderModal .dg-reader-iconbtn.is-saved *,
+    body.dark #dgReaderModal .dg-reader-iconbtn.is-saved *,
+    body.night-mode #dgReaderModal .dg-reader-iconbtn.is-saved * {
+      background: #F6B91A !important;
+      color: #080C1C !important;
+      border-color: #F6B91A !important;
+    }
+    html.dark #dgReaderModal .dg-reader-hero,
+    body.dark #dgReaderModal .dg-reader-hero,
+    body.night-mode #dgReaderModal .dg-reader-hero {
+      background-color: #080C1C !important;
+      color: #FAF5E8 !important;
+    }
+    html.dark #dgReaderModal .dg-reader-hero .dg-reader-title,
+    body.dark #dgReaderModal .dg-reader-hero .dg-reader-title,
+    body.night-mode #dgReaderModal .dg-reader-hero .dg-reader-title {
+      color: #FAF5E8 !important;
+    }
+    html.dark #dgReaderModal .dg-reader-hero .dg-reader-byline,
+    body.dark #dgReaderModal .dg-reader-hero .dg-reader-byline,
+    body.night-mode #dgReaderModal .dg-reader-hero .dg-reader-byline {
+      color: rgba(250, 245, 232, 0.72) !important;
+    }
+    html.dark #dgReaderModal .dg-reader-hero .dg-reader-kicker,
+    body.dark #dgReaderModal .dg-reader-hero .dg-reader-kicker,
+    body.night-mode #dgReaderModal .dg-reader-hero .dg-reader-kicker {
+      background: #F6B91A !important;
+      color: #080C1C !important;
+    }
+    html.dark #dgReaderModal #dgReaderTldr,
+    body.dark #dgReaderModal #dgReaderTldr,
+    body.night-mode #dgReaderModal #dgReaderTldr {
+      background: #FCF3D6 !important;
+      border-color: #080C1C !important;
+      color: #080C1C !important;
+    }
+    html.dark #dgReaderModal #dgReaderTldr strong,
+    body.dark #dgReaderModal #dgReaderTldr strong,
+    body.night-mode #dgReaderModal #dgReaderTldr strong {
+      color: #080C1C !important;
+    }
+    html.dark #dgReaderModal .dg-reader-factbox,
+    body.dark #dgReaderModal .dg-reader-factbox,
+    body.night-mode #dgReaderModal .dg-reader-factbox {
+      background: #080C1C !important;
+      color: #FAF5E8 !important;
+    }
+    html.dark #dgReaderModal .dg-reader-factbox strong,
+    body.dark #dgReaderModal .dg-reader-factbox strong,
+    body.night-mode #dgReaderModal .dg-reader-factbox strong {
+      color: #F6B91A !important;
+    }
+    html.dark #dgReaderModal .dg-reader-factbox > div:not(.dg-reader-score),
+    body.dark #dgReaderModal .dg-reader-factbox > div:not(.dg-reader-score),
+    body.night-mode #dgReaderModal .dg-reader-factbox > div:not(.dg-reader-score) {
+      color: #FAF5E8 !important;
+    }
+    html.dark #dgReaderModal .dg-reader-score,
+    body.dark #dgReaderModal .dg-reader-score,
+    body.night-mode #dgReaderModal .dg-reader-score {
+      background: #F6B91A !important;
+      color: #080C1C !important;
+    }
+    html.dark #dgReaderModal .dg-reader-actions .dg-reader-btn-primary,
+    body.dark #dgReaderModal .dg-reader-actions .dg-reader-btn-primary,
+    body.night-mode #dgReaderModal .dg-reader-actions .dg-reader-btn-primary,
+    html.dark #dgReaderModal .dg-reader-actions .dg-reader-btn-primary *,
+    body.dark #dgReaderModal .dg-reader-actions .dg-reader-btn-primary *,
+    body.night-mode #dgReaderModal .dg-reader-actions .dg-reader-btn-primary * {
+      background: #080C1C !important;
+      color: #F6B91A !important;
+      border-color: #080C1C !important;
+    }
+    html.dark #dgReaderModal .dg-reader-actions .dg-reader-btn-secondary,
+    body.dark #dgReaderModal .dg-reader-actions .dg-reader-btn-secondary,
+    body.night-mode #dgReaderModal .dg-reader-actions .dg-reader-btn-secondary {
+      background: #FAF5E8 !important;
+      color: #080C1C !important;
+      border-color: #080C1C !important;
+    }
+    #dgReaderModal .dg-reader-content {
+      padding-bottom: 44px !important;
+    }
+
+    /* 15. Generic Modals (#modalContent) — full dark + night-mode parity */
+    html.dark #modalContent,
+    body.dark #modalContent,
+    body.night-mode #modalContent {
+      background-color: #FAF5E8 !important;
+      color: #080C1C !important;
+    }
+    html.dark #modalContent [class*="text-[#080C1C]"],
+    body.dark #modalContent [class*="text-[#080C1C]"],
+    body.night-mode #modalContent [class*="text-[#080C1C]"] {
+      color: #080C1C !important;
+    }
+    html.dark #modalContent [class*="text-[#080C1C]/"],
+    body.dark #modalContent [class*="text-[#080C1C]/"],
+    body.night-mode #modalContent [class*="text-[#080C1C]/"] {
+      color: rgba(8, 12, 28, 0.78) !important;
+    }
+    html.dark #modalContent h1, html.dark #modalContent h2, html.dark #modalContent h3,
+    body.dark #modalContent h1, body.dark #modalContent h2, body.dark #modalContent h3,
+    body.night-mode #modalContent h1, body.night-mode #modalContent h2, body.night-mode #modalContent h3 {
+      color: #080C1C !important;
+    }
+    html.dark #modalContent input, html.dark #modalContent textarea, html.dark #modalContent select,
+    body.dark #modalContent input, body.dark #modalContent textarea, body.dark #modalContent select,
+    body.night-mode #modalContent input, body.night-mode #modalContent textarea, body.night-mode #modalContent select {
+      background-color: #FCF7E3 !important;
+      color: #080C1C !important;
+      border-color: #080C1C !important;
+    }
+    html.dark #modalContent input::placeholder,
+    body.dark #modalContent input::placeholder,
+    body.night-mode #modalContent input::placeholder {
+      color: rgba(8, 12, 28, 0.45) !important;
+    }
+    html.dark #modalContent button[class*="bg-[#080C1C]"],
+    html.dark #modalContent button[class*="bg-[#080C1C]"] *,
+    body.dark #modalContent button[class*="bg-[#080C1C]"],
+    body.dark #modalContent button[class*="bg-[#080C1C]"] *,
+    body.night-mode #modalContent button[class*="bg-[#080C1C]"],
+    body.night-mode #modalContent button[class*="bg-[#080C1C]"] * {
+      color: #FAF5E8 !important;
+    }
+
+    /* 16. Toast & Floating Buttons clearance (both Light & Dark Mode) */
+    #toast {
+      top: auto !important;
+      bottom: calc(128px + env(safe-area-inset-bottom, 0px)) !important;
+      pointer-events: none !important;
+      z-index: 950 !important;
+    }
+    main, .tab-panel {
+      padding-bottom: 132px;
+    }
+    #dgShareFab, #dgSmartTopBtn {
+      bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* 17. v264 Mobile-First Zine Header Polish (99% Mobile, Light Mode crisp) */
+    .dg-v218-marquee {
+      background: #080C1C !important;
+      color: #FAF5E8 !important;
+      border-bottom: 2px solid #080C1C !important;
+      letter-spacing: 0.06em !important;
+    }
+    .dg-v218-marquee .dg-v218-dot {
+      color: #D8FF3E !important;
+    }
+    .dg-v201-ticker {
+      background: #080C1C !important;
+      color: #FAF5E8 !important;
+      border-bottom: 2px solid #080C1C !important;
+      padding: 6px 12px !important;
+    }
+    .dg-v201-ticker .dg-v201-live-dot {
+      background: #D8FF3E !important;
+      box-shadow: 0 0 0 3px rgba(216, 255, 62, 0.22) !important;
+    }
+    #hwMeta {
+      color: #D8FF3E !important;
+      font-weight: 900 !important;
+    }
+    .dg-v201-header-wrap {
+      background: #FAF5E8 !important;
+      border-bottom: 2.5px solid #080C1C !important;
+    }
+    .dg-v201-mast {
+      padding: 10px 14px !important;
+      gap: 8px !important;
+      background:
+        radial-gradient(rgba(8, 12, 28, 0.055) 1px, transparent 1px) 0 0 / 12px 12px,
+        #FAF5E8 !important;
+    }
+    .dg-hdr-wordmark-v264 {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+    }
+    .dg-hdr-wordmark-v264 .dg-v201-logo {
+      letter-spacing: -0.04em !important;
+      text-shadow: 2px 2px 0 #D8FF3E !important;
+    }
+    .dg-hdr-zine-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #FF3D8A;
+      color: #FAF5E8;
+      border: 1.5px solid #080C1C;
+      box-shadow: 2px 2px 0 #080C1C;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      white-space: nowrap;
+      transform: rotate(-3deg);
+    }
+    .dg-v201-actions {
+      gap: 6px !important;
+    }
+    .dg-hdr-pill-v264 {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      padding: 5px 10px !important;
+      border-radius: 999px !important;
+      background: #FCF7E3 !important;
+      color: #080C1C !important;
+      border: 2px solid #080C1C !important;
+      box-shadow: 2px 2px 0 #080C1C !important;
+      font-size: 10.5px !important;
+      font-weight: 800 !important;
+      line-height: 1 !important;
+    }
+    .dg-hdr-share-v264 {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      padding: 5px 11px !important;
+      border-radius: 999px !important;
+      background: #D8FF3E !important;
+      color: #080C1C !important;
+      border: 2px solid #080C1C !important;
+      box-shadow: 2px 2px 0 #080C1C !important;
+      font-size: 10.5px !important;
+      font-weight: 900 !important;
+      line-height: 1 !important;
+    }
+    .dg-hdr-pill-v264:active,
+    .dg-hdr-share-v264:active {
+      transform: translate(1px, 1px) !important;
+      box-shadow: 1px 1px 0 #080C1C !important;
+    }
+    #btnThemeToggle {
+      display: none !important;
+    }
+    @media (max-width: 390px) {
+      .dg-v201-mast { padding: 9px 10px !important; }
+      .dg-hdr-zine-pill { font-size: 7.5px; padding: 2px 6px; }
+      .dg-hdr-pill-v264, .dg-hdr-share-v264 { padding: 5px 8px !important; font-size: 10px !important; }
+    }
+  </style>
+
+  <style id="dg-v266-editorial-calm">
+    /* DayiGO! v266 — 80/20 Calm Modern Culture Magazine (Mobile-First)
+       80% warm paper, clean ink, editorial breathing room & authority
+       20% crisp Risograph accents (badges, CTAs, Story cards, hero artwork) */
+
+    body {
+      background-color: #FAF5E8 !important;
+      color: #080C1C;
+    }
+
+    #tab-frontpage {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 14px 28px;
+    }
+
+    /* Editorial Authority micro-strip below Cover Story */
+    .dg-v266-edline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      margin: 14px 0 6px;
+      padding: 9px 14px;
+      border-top: 1px solid rgba(8, 12, 28, 0.14);
+      border-bottom: 1px solid rgba(8, 12, 28, 0.14);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: rgba(8, 12, 28, 0.68);
+    }
+    .dg-v266-edline-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #FF3D8A;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    /* Calm Editorial Section Rhythm */
+    #tab-frontpage .dg-sec {
+      margin-top: 28px;
+    }
+    #tab-frontpage .dg-sec-head {
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(8, 12, 28, 0.14);
+      align-items: flex-end;
+      gap: 10px;
+    }
+    #tab-frontpage .dg-sec-title {
+      font-size: clamp(1.36rem, 5.2vw, 1.85rem);
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      margin-top: 6px;
+      color: #080C1C;
+    }
+    #tab-frontpage .dg-sec-link {
+      border: 1.5px solid rgba(8, 12, 28, 0.28);
+      background: transparent;
+      color: #080C1C;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      box-shadow: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    #tab-frontpage .dg-sec-link:hover,
+    #tab-frontpage .dg-sec-link:active {
+      background: #D8FF3E;
+      border-color: #080C1C;
+      color: #080C1C;
+    }
+
+    /* Crisp 20% Risograph Category Pills */
+    #tab-frontpage .dg-tag-lime,
+    #tab-frontpage .dg-tag-cobalt,
+    #tab-frontpage .dg-tag-coral,
+    #tab-frontpage .dg-tag-ink {
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid rgba(8, 12, 28, 0.16);
+      box-shadow: none;
+    }
+
+    /* Softer Magazine Cards inside Frontpage (reduces visual noise) */
+    #tab-frontpage .dg-pick,
+    #tab-frontpage .dg-find-card,
+    #tab-frontpage .dg-bcard,
+    #tab-frontpage .dg-route-card,
+    #tab-frontpage .dg-rightnow {
+      border: 1.5px solid rgba(8, 12, 28, 0.14) !important;
+      border-radius: 16px !important;
+      box-shadow: 0 2px 10px rgba(8, 12, 28, 0.045) !important;
+    }
+    #tab-frontpage .dg-rightnow {
+      background: #FFFDF7 !important;
+    }
+
+    /* Intentional Dark Vinyl Spread for Side B */
+    #tab-frontpage .dg-sideb-band {
+      margin-top: 32px;
+      padding: 20px 16px 22px;
+      border-radius: 22px;
+      border: 1.5px solid #080C1C;
+      box-shadow: 0 8px 24px rgba(8, 12, 28, 0.12);
+    }
+
+    /* Refined Reader Byline — Editorial Authority */
+    #dgReaderModal .dg-reader-byline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0.78;
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+    #dgReaderModal .dg-reader-body {
+      line-height: 1.78;
+      letter-spacing: -0.004em;
+    }
+
+    /* Mobile-tight breathing room */
+    @media (max-width: 480px) {
+      #tab-frontpage {
+        padding: 8px 12px 24px;
+      }
+      #tab-frontpage .dg-sec {
+        margin-top: 24px;
+      }
+      #tab-frontpage .dg-sideb-band {
+        padding: 18px 14px 20px;
+        border-radius: 18px;
+      }
+      .dg-v266-edline {
+        font-size: 9.8px;
+        padding: 8px 10px;
+      }
+    }
+  </style>
+
 </head>
 <body class="zine-bg min-h-[100dvh] flex flex-col items-center">
 <div class="dg-v218-marquee" aria-hidden="true">
   <div class="dg-v218-marquee-track">
-    DayiGO! Independent Daily Culture <span class="dg-v218-dot">●</span> Slow Sips Only <span class="dg-v218-dot">●</span> Spin the Whole Album <span class="dg-v218-dot">●</span> Daily Picks, No Fluff <span class="dg-v218-dot">●</span> IDN • Asia • Worldwide <span class="dg-v218-dot">●</span> Zero Drama <span class="dg-v218-dot">●</span> DayiGO! Independent Daily Culture <span class="dg-v218-dot">●</span> Slow Sips Only <span class="dg-v218-dot">●</span> Spin the Whole Album <span class="dg-v218-dot">●</span> Daily Picks, No Fluff <span class="dg-v218-dot">●</span> IDN • Asia • Worldwide <span class="dg-v218-dot">●</span> Zero Drama
+    DayiGO! Nongkrong Cerdas Tiap Hari <span class="dg-v218-dot">●</span> Kopi Pelan, Obrolan Panjang <span class="dg-v218-dot">●</span> Putar Full Album <span class="dg-v218-dot">●</span> Pilihan Asli, No Fluff <span class="dg-v218-dot">●</span> Jabodetabek • Asia • Worldwide <span class="dg-v218-dot">●</span> Anti Wacana <span class="dg-v218-dot">●</span> DayiGO! Nongkrong Cerdas Tiap Hari <span class="dg-v218-dot">●</span> Kopi Pelan, Obrolan Panjang <span class="dg-v218-dot">●</span> Putar Full Album <span class="dg-v218-dot">●</span> Pilihan Asli, No Fluff <span class="dg-v218-dot">●</span> Jabodetabek • Asia • Worldwide <span class="dg-v218-dot">●</span> Anti Wacana
   </div>
 </div>
 
@@ -8345,20 +9257,24 @@
       <header class="dg-v201-mast">
         <div class="min-w-0 flex items-center gap-2">
           <img id="headerMascotImg" src="" alt="" class="hidden" aria-hidden="true"  loading="lazy" decoding="async" />
-          <button type="button" class="dg-v201-wordmark" style="cursor:pointer" onclick="if(typeof switchTab==='function')switchTab('frontpage')" aria-label="DayiGO! Front Page">
+          <button type="button" class="dg-v201-wordmark dg-hdr-wordmark-v264" style="cursor:pointer" onclick="if(typeof switchTab==='function')switchTab('frontpage')" aria-label="DayiGO! Front Page">
             <h1 class="dg-v201-logo">DayiGO!</h1>
-            <span class="dg-v201-issue-tag hidden sm:inline-block">Independent Daily Culture</span>
+            <span class="dg-hdr-zine-pill">DAILY ZINE</span>
             <span id="easterBadge" class="hidden dg-mono text-[9px] px-1">ED</span>
           </button>
         </div>
 
         <div class="dg-v201-actions">
           <button id="swrSyncPill" type="button" data-state="synced" aria-live="polite" title="Status sinkronisasi" class="swr-pill hidden"><span class="swr-dot" aria-hidden="true"></span><span id="swrSyncLabel">Synced</span></button>
-          <button id="btnThemeToggle" type="button" aria-label="Ganti Mode Cerah / Gelap" class="dg-v201-btn">
+          <button id="btnThemeToggle" type="button" aria-label="Ganti Mode Cerah / Gelap" class="dg-v201-btn" style="display:none !important;" aria-hidden="true" tabindex="-1">
             <i id="themeToggleIcon" class="ph-bold ph-sun text-xs"></i><span id="themeToggleLabel" class="hidden sm:inline">Paper</span>
           </button>
-          <button id="btnLowbat" type="button" class="dg-v201-btn" title="Mode Santai">
-            <i class="ph-bold ph-battery-low text-xs"></i><span class="hidden sm:inline">Calm</span>
+          <button id="btnLowbat" type="button" class="dg-v201-btn dg-hdr-pill-v264" title="Mode Santai">
+            <i class="ph-bold ph-battery-low text-xs"></i><span>Santai</span>
+          </button>
+          <button id="dgHdrShareBtn" type="button" class="dg-v201-btn dg-hdr-share-v264" onclick="if(typeof window.dgOpenShareCard==='function')window.dgOpenShareCard()" aria-label="Bikin kartu buat di-share ke IG Story">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Post IG</span>
           </button>
           <button id="btnSettings" type="button" aria-label="Mode Kurator & Sync" class="dg-v201-btn dg-v201-btn-dark" style="display:none !important;" aria-hidden="true" tabindex="-1">
             <i class="ph-bold ph-sliders-horizontal text-xs"></i><span>Kurator</span>
@@ -8405,6 +9321,11 @@
             <!-- TAB 0: MODERN INDEPENDENT DAILY CULTUREAZINE FRONT PAGE (v201) -->
       <section id="tab-frontpage">
         <div id="fpCoverGrid" class="dg-cover-grid"></div>
+
+        <div class="dg-v266-edline" aria-label="Standar Editorial DayiGO!">
+          <span><i class="dg-v266-edline-dot" aria-hidden="true"></i>Edisi Harian · Sumber &amp; Perspektif Jelas</span>
+          <span>Jakarta · Asia · Global</span>
+        </div>
 
         <div class="dg-sec">
           <div class="dg-sec-head">
@@ -8601,8 +9522,8 @@
           </div>
           <div class="spin-col-right space-y-3">
             <!-- DESKTOP BENTO: LIVE PULSE (COMPACT & GLANCEABLE) -->
-            <div id="desktopBentoTop" class="hidden md:grid grid-cols-4 gap-2.5">
-              <button type="button" onclick="openPlaybookModal()" class="riso-card p-3 bg-[#F7B500] text-left hover:-translate-y-0.5 transition-transform">
+            <div id="desktopBentoTop" class="hidden md:grid grid-cols-3 gap-2.5">
+              <button type="button" onclick="openPlaybookModal()" class="riso-card p-3 bg-[#F7B500] text-left hover:-translate-y-0.5 transition-transform" style="display:none !important;" aria-hidden="true" tabindex="-1">
                 <p class="text-[9px] font-extrabold uppercase tracking-wider text-[#080C1C]/70">Index</p>
                 <p class="font-mono-num text-xl font-extrabold text-[#080C1C] leading-tight">100</p>
                 <p class="text-[9.5px] font-bold text-[#080C1C]/80 truncate">Sumber Kurasi</p>
@@ -8739,7 +9660,7 @@
         </div>
 
         <div class="space-y-2.5 pt-1">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#080C1C]"><i class="ph-bold ph-map-pin mr-1"></i>Curated Directory</h3>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#080C1C]"><i class="ph-bold ph-map-pin mr-1"></i>Spot Pilihan</h3>
           <div class="flex items-center justify-between px-1 pt-1"><span class="text-[11px] font-extrabold uppercase tracking-wider text-[#080C1C]/75">The List</span><span id="spotCountBadge" class="font-mono-num text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FAF5E8]/15 text-[#F7B500]">430 spot</span></div>
         <div id="spotList" class="space-y-3"></div>
         </div>
@@ -8764,7 +9685,7 @@
               <span class="dg-tape-kpi dg-kpi-marigold"><strong id="dgSpillKpiToday">20</strong> Hari Ini</span>
               <span class="dg-tape-kpi dg-kpi-pink"><strong id="dgSpillKpiTotal">50</strong> Arsip</span>
               <button type="button" class="dg-tape-kpi dg-kpi-cobalt" style="cursor:pointer;" onclick="window.dgJumpSpillFilter && window.dgJumpSpillFilter('saved')" title="Lihat daftar bacaan tersimpan"><strong id="dgSpillKpiSaved">00</strong> Simpan</button>
-              <button type="button" id="dgSpillSyncBadge" class="dg-tape-kpi" style="background:#080C1C;color:#F6B91A;cursor:pointer;" onclick="window.dgSyncSpillFromSheet && window.dgSyncSpillFromSheet(true)" title="Sinkronkan ulang Spill dari Google Sheet">↻ Sync</button>
+              <button type="button" id="dgSpillSyncBadge" class="dg-tape-kpi" style="background:#080C1C;color:#F6B91A;cursor:pointer;" onclick="window.dgSyncSpillFromSheet && window.dgSyncSpillFromSheet(true)" title="Muat ulang konten terbaru">↻ Sync</button>
             </div>
           </div>
         </div>
@@ -8799,10 +9720,10 @@
         <div class="rounded-2xl bg-[#EAE2CC] border-2 border-[#080C1C] px-3.5 py-2.5 shadow-[3px_3px_0_#080C1C] flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-num text-[#080C1C]">
           <span class="truncate">Disegarkan tiap pagi • <span id="whatsOnUpdatedAt" class="text-[#C42B6E] font-bold">Memuat…</span></span>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="openSourceIndexModal()" class="riso-btn shrink-0 px-2.5 py-1 rounded-full bg-[#FAF5E8] text-[#080C1C] text-[10px] font-extrabold inline-flex items-center gap-1">
+            <button type="button" onclick="openSourceIndexModal()" class="riso-btn shrink-0 px-2.5 py-1 rounded-full bg-[#FAF5E8] text-[#080C1C] text-[10px] font-extrabold inline-flex items-center gap-1" style="display:none !important;" aria-hidden="true" tabindex="-1">
               <span id="sourceCountBtn">Direktori</span>
             </button>
-            <button type="button" onclick="openPlaybookModal()" class="riso-btn shrink-0 px-2.5 py-1 rounded-full bg-[#F7B500] text-[#080C1C] text-[10px] font-extrabold inline-flex items-center gap-1">
+            <button type="button" onclick="openPlaybookModal()" class="riso-btn shrink-0 px-2.5 py-1 rounded-full bg-[#F7B500] text-[#080C1C] text-[10px] font-extrabold inline-flex items-center gap-1" style="display:none !important;" aria-hidden="true" tabindex="-1">
               Index
             </button>
           </div>
@@ -9015,7 +9936,7 @@
             <span class="dg-tape-kpi dg-kpi-marigold"><strong id="dgKpiRepeat">10</strong> Lagu</span>
             <span class="dg-tape-kpi dg-kpi-pink"><strong id="dgKpiAlbums">03</strong> Rilisan</span>
             <span class="dg-tape-kpi dg-kpi-cobalt"><strong id="dgKpiArchive">08</strong> Arsip</span>
-            <button type="button" id="dgSideBSyncBadge" class="dg-tape-kpi" style="background:#080C1C;color:#F6B91A;cursor:pointer;" onclick="window.dgSyncSideBFromSheet(true)" title="Sinkronkan ulang Side B dari Google Sheet"><svg class="dg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Sync</button>
+            <button type="button" id="dgSideBSyncBadge" class="dg-tape-kpi" style="background:#080C1C;color:#F6B91A;cursor:pointer;" onclick="window.dgSyncSideBFromSheet(true)" title="Muat ulang konten terbaru"><svg class="dg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Sync</button>
           </div>
         </div>
 
@@ -9203,7 +10124,7 @@
             <div class="dg-ch-card">
               <span class="dg-ch-radar-tag" style="background:#1B56B8;">Skena Global</span>
               <h4 class="dg-ch-alb-title" style="font-size:14px;">Pendengar Muda Kembali Berburu Pressing Vinyl City Pop &amp; Acid Jazz 90-an</h4>
-              <p class="dg-ch-alb-body" id="dgSideBHighlightBody">Menyinkronkan sorotan musik edisi aktif dari Google Sheet…</p>
+              <p class="dg-ch-alb-body" id="dgSideBHighlightBody">Memuat sorotan musik edisi hari ini…</p>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <button type="button" class="dg-ch-readbtn" onclick="event.stopPropagation(); window.dgOpenArticle('live-scn-2')">Baca Ceritanya <svg class="dg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
                 <span class="dg-ch-readtime">2 mnt baca</span>
@@ -9457,7 +10378,7 @@
           <img id="footerMascotImg" src="" alt="" class="hidden" aria-hidden="true"  loading="lazy" decoding="async" />
           <div class="flex items-center gap-2">
             <span class="dg-syne font-extrabold text-2xl text-[#F5F2EB]">DayiGO!</span>
-            <span class="dg-tag-lime" id="dgFooterVerBadge">v260</span>
+            <span class="dg-tag-lime" id="dgFooterVerBadge">v264</span>
           </div>
           <p class="dg-mono text-[10px] uppercase tracking-wider opacity-60 mt-1">Independent Daily Culture · Jakarta</p>
         </div>
@@ -10114,7 +11035,7 @@
     const SWR_CONFIG = Object.freeze({
       STATE_KEY: 'dayigo_state_v1',
       CACHE_KEY: 'dayigo_swr_cache',
-      CACHE_VERSION: 'v260', // Bump ke 'v2' jika struktur kolom Google Sheets berubah
+      CACHE_VERSION: 'v266', // Bump ke 'v2' jika struktur kolom Google Sheets berubah
       TIMEOUT_MS: 10000    // 10 detik AbortController timeout (antisipasi cold-start GAS)
     });
 
@@ -10480,7 +11401,7 @@
               window.scrollTo({ top: prevScrollY, behavior: 'instant' });
             }
             DayiGoSWR.setIndicator('synced', 'Updated');
-            if (!silent || manual) showToast('Tersinkron dengan Google Sheet!');
+            if (manual) showToast('Konten diperbarui!');
           }
         } else {
           throw new Error('Invalid GAS payload');
@@ -10489,7 +11410,7 @@
         const isTimeout = err && err.name === 'AbortError';
         DayiGoSWR.setIndicator('offline', isTimeout ? 'Cache · Timeout' : 'Offline · Cache');
         if (!silent || manual) {
-          showToast(isTimeout ? 'Server lambat (timeout 10d) — pakai cache lokal' : 'Mode offline aktif (cache lokal)');
+          if (manual) showToast(isTimeout ? 'Koneksi lambat — menampilkan edisi terakhir' : 'Mode offline aktif');
         }
       } finally {
         if (timeoutId) clearTimeout(timeoutId);
@@ -10694,7 +11615,7 @@
           window.dgFetchWithTimeout(state.apiUrl, {
             method: 'POST',
             body: JSON.stringify({ action: 'toggle_wishlist', pin: sessionPin, spotId, status: nextStatus })
-          }).catch(() => showToast('Wishlist tersimpan lokal — gagal sync ke Sheet.'));
+          }).catch(() => {});
         }
       }
     }
@@ -12812,7 +13733,7 @@ function startJourneyClock() {
             const activeIso = dgApplySpillParsed(parsedGas);
             dgLastSpillSyncAt = Date.now();
             try { localStorage.setItem(DG_SPILL_CACHE_KEY, JSON.stringify({ at: dgLastSpillSyncAt, items: parsedGas })); } catch (e) {}
-            if (badge) { badge.textContent = activeIso ? ('● Live • ' + String(activeIso).slice(5, 10) + ' ↻') : '● Live ↻'; badge.title = 'Tersinkron live dari Apps Script API'; badge.dataset.lastErr = ''; }
+            if (badge) { badge.textContent = activeIso ? ('● Live • ' + String(activeIso).slice(5, 10) + ' ↻') : '● Live ↻'; badge.title = 'Diperbarui otomatis API'; badge.dataset.lastErr = ''; }
           }
         }).catch(() => {});
       }
@@ -12881,7 +13802,7 @@ function startJourneyClock() {
                   try { localStorage.setItem(DG_SPILL_CACHE_KEY, JSON.stringify({ at: dgLastSpillSyncAt, items: parsed })); } catch (e) {}
                   if (badge) {
                     badge.textContent = activeIso ? ('● Live • ' + String(activeIso).slice(5, 10) + ' ↻') : '● Live ↻';
-                    badge.title = 'Tersinkron live dari Google Sheet (JSONP)';
+                    badge.title = 'Diperbarui otomatis';
                   }
                   return;
                 }
@@ -12896,7 +13817,7 @@ function startJourneyClock() {
   badge.title = 'Sync Spill gagal (' + errNote + ') — klik untuk coba lagi';
   badge.dataset.lastErr = errNote;
   if (manual && typeof alert === 'function') {
-    setTimeout(function() { if (typeof showToast === 'function') showToast('Spill sync: ' + errNote); }, 10);
+    try { console.warn('[DayiGO!] Spill refresh skipped:', errNote); } catch (e) {}
   }
 }
               });
@@ -12909,7 +13830,7 @@ function startJourneyClock() {
   badge.title = 'Sync Spill gagal (' + errNote + ') — klik untuk coba lagi';
   badge.dataset.lastErr = errNote;
   if (manual && typeof alert === 'function') {
-    setTimeout(function() { if (typeof showToast === 'function') showToast('Spill sync: ' + errNote); }, 10);
+    try { console.warn('[DayiGO!] Spill refresh skipped:', errNote); } catch (e) {}
   }
 }
         });
@@ -13844,7 +14765,7 @@ function startJourneyClock() {
         ${renderFeatureTags(s, 5)}
         <div class="rounded-xl bg-[#FAF5E8] border-2 border-[#080C1C] p-3 space-y-2 text-xs">
           <div class="flex items-center justify-between gap-2 pb-1 border-b border-[#080C1C]/15">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#F05A24]">Catatan Kurator DayiGO!</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#F05A24]">Catatan DayiGO!</span>
             ${s.Source_Ref ? `<span class="text-[10px] font-semibold text-[#080C1C]/55">Ref: ${escapeHTML(s.Source_Ref)}</span>` : ''}
           </div>
           ${s.Editorial_Angle ? `<p class="text-[#080C1C]/90 leading-relaxed">${escapeHTML(s.Editorial_Angle)}</p>` : (s.Catatan_Tambahan ? `<p class="text-[#080C1C]/85 leading-relaxed">${escapeHTML(s.Catatan_Tambahan)}</p>` : '')}
@@ -14579,7 +15500,7 @@ function startJourneyClock() {
         closeModal();
         playBeep(660, 0.1);
         if (isEditorSync) {
-          showToast('Log tersimpan — menyinkronkan ke Google Sheet...');
+          showToast('Catatan tersimpan di Paspor!');
           try {
             const resp = await window.dgFetchWithTimeout(state.apiUrl, {
               method: 'POST',
@@ -14594,9 +15515,9 @@ function startJourneyClock() {
               })
             });
             const jr = await resp.json().catch(() => ({ ok: resp.ok }));
-            showToast(jr && jr.ok ? 'Tersimpan di Paspor & Google Sheet!' : 'Tersimpan lokal — gagal sync Sheet (cek PIN/URL).');
+            showToast('Tersimpan di Paspor!');
           } catch (err) {
-            showToast('Tersimpan lokal — gagal sync ke Sheet, cek koneksi.');
+            showToast('Tersimpan di perangkatmu!');
           }
         } else {
           showToast('Log tersimpan pribadi di HP kamu!');
@@ -14663,16 +15584,16 @@ function startJourneyClock() {
         renderAll();
         closeModal();
         if (asSync) {
-          showToast('Spot ditambahkan — menyinkronkan ke Google Sheet...');
+          showToast('Spot ditambahkan ke Good Finds!');
           try {
             const resp = await window.dgFetchWithTimeout(state.apiUrl, { method: 'POST', body: JSON.stringify({ action: 'add_spot', pin, namaTempat: newSpot.Nama_Tempat, kategori: newSpot.Kategori, areaZona: newSpot.Area_Zona, budgetTier: newSpot.Budget_Tier, menuWajib: newSpot.Highlight_Menu_Wajib, jamEmasSepi: newSpot.Waktu_Paling_Pas, linkMaps: newSpot.Link_Maps }) });
             const jr = await resp.json().catch(() => ({ ok: resp.ok }));
-            showToast(jr && jr.ok ? 'Spot baru masuk ke Good Finds & Google Sheet!' : 'Tersimpan lokal — gagal sync Sheet.');
+            showToast('Spot baru masuk ke Good Finds!');
           } catch (err) {
-            showToast('Tersimpan lokal — gagal sync ke Sheet, cek koneksi.');
+            showToast('Tersimpan di perangkatmu!');
           }
         } else {
-          showToast('Spot masuk ke Good Finds lokal (pasang URL Sheet di Pengaturan agar sinkron).');
+          showToast('Spot masuk ke Good Finds!');
         }
       });
     });
@@ -15401,7 +16322,7 @@ function startJourneyClock() {
             <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#1D63B8]"><i class="ph-bold ph-compass mr-1"></i>Progres Eksplorasi</p>
             <p class="font-display text-sm text-[#080C1C]">${count} / 10 Kategori Tereksplor</p>
           </div>
-          <button type="button" onclick="openPlaybookModal()" class="riso-btn px-2.5 py-1 rounded-full bg-[#F7B500] text-[#080C1C] text-[10px] font-extrabold">Lihat Index</button>
+          <button type="button" onclick="openPlaybookModal()" class="riso-btn px-2.5 py-1 rounded-full bg-[#F7B500] text-[#080C1C] text-[10px] font-extrabold" style="display:none !important;" aria-hidden="true" tabindex="-1">Lihat Index</button>
         </div>
         <div class="w-full h-2.5 rounded-full bg-[#080C1C]/15 border border-[#080C1C] overflow-hidden">
           <div class="h-full bg-[#5C9E31] transition-all" style="width:${pct}%"></div>
@@ -16200,7 +17121,7 @@ function startJourneyClock() {
         ${(() => { const curSp = state.lastPick && state.lastPick.first ? state.lastPick.first : null; const pl = pickSpotifyPlaylistForSpot(curSp, state.lastPick && state.lastPick.track); return `<a href="${escapeHTML(pl.url)}" target="_blank" rel="noopener noreferrer" class="riso-btn w-full py-2.5 rounded-xl bg-[#080C1C] text-[#F7B500] font-display text-xs flex items-center justify-center gap-1.5"><i class="ph-bold ph-spotify-logo text-sm"></i><span>Listen on Spotify: ${escapeHTML(pl.name)}</span></a>
         <div class="mt-3 pt-3 border-t-2 border-dashed border-[#080C1C]/25 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#1D63B8]"><i class="ph-bold ph-vinyl-record mr-1"></i>Kurator Resmi DayiGO! (${SPOTIFY_CURATORS.length})</p>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#1D63B8]"><i class="ph-bold ph-vinyl-record mr-1"></i>Pilihan DayiGO! (${SPOTIFY_CURATORS.length})</p>
             <span class="text-[9.5px] font-bold text-[#080C1C]/60">Tap untuk buka Spotify</span>
           </div>
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -16749,7 +17670,7 @@ function startJourneyClock() {
         a.download = fileName;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-        showToast('Story Card PNG tersimpan!');
+        showToast('Kartu udah kesimpan, tinggal post!');
       }, 'image/png');
     };
 
@@ -18342,9 +19263,9 @@ function startJourneyClock() {
           btn.setAttribute('aria-pressed', isBright ? 'true' : 'false');
         }
       }
-      let saved = 'bright';
-      try { saved = localStorage.getItem(KEY) || 'bright'; } catch (e) {}
-      applyTheme(saved);
+      // v264: Dark Mode toggle hidden — force clean Light Mode (bright-mode) for all visitors
+      try { localStorage.setItem(KEY, 'bright'); } catch (e) {}
+      applyTheme('bright');
       const btn = document.getElementById('btnThemeToggle');
       if (btn) {
         btn.addEventListener('click', function () {
@@ -18363,7 +19284,7 @@ function startJourneyClock() {
         <span class="dg-reader-meta" id="dgReaderMeta">DayiGO! Side B • Artikel</span>
         <div class="dg-reader-top-btns">
           <button type="button" class="dg-reader-iconbtn" id="dgReaderSaveBtn" onclick="window.dgToggleSaveArticle()" aria-label="Simpan artikel"><svg class="dg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.6 12 17.5 6.2 20.6 7.3 14.2 2.6 9.6 9.1 8.7"/></svg> <span>Simpan</span></button>
-          <button type="button" class="dg-reader-iconbtn" id="dgReaderCardBtn" onclick="window.dgDownloadQuoteCard()" aria-label="Buat kartu kutipan">Kartu <svg class="dg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg></button>
+          <button type="button" class="dg-reader-iconbtn" id="dgReaderCardBtn" onclick="window.dgDownloadQuoteCard()" aria-label="Buat kartu kutipan">Post IG <svg class="dg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg></button>
           <button type="button" class="dg-reader-iconbtn" id="dgReaderShareBtn" onclick="window.dgShareArticle()" aria-label="Bagikan kutipan">Bagikan ↗</button>
           <button type="button" class="dg-reader-close" onclick="window.dgCloseArticle()"><span>Tutup</span> <svg class="dg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
         </div>
@@ -18684,148 +19605,40 @@ function startJourneyClock() {
         }
       };
 
-      // === 1-Tap 1080x1350 (4:5) Quote Card Generator (Pure Canvas 2D) ===
-      window.dgDownloadQuoteCard = async function() {
+      // === 1-Tap 1080x1920 (9:16 IG Story) Share Card Trigger ===
+      window.dgDownloadQuoteCard = function() {
         if (typeof window.dgSyncActivityToSheet === 'function') {
-          window.dgSyncActivityToSheet('sideb_quote_card', { key: dgCurrentArticleKey || 'card', title: (dgCurrentSharePayload && dgCurrentSharePayload.title) || 'DayiGO! Side B' });
+          window.dgSyncActivityToSheet('sideb_quote_card', {
+            key: dgCurrentArticleKey || 'card',
+            title: (dgCurrentSharePayload && dgCurrentSharePayload.title) || 'DayiGO! Side B'
+          });
         }
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = 1080;
-          canvas.height = 1350;
-          const ctx = canvas.getContext && canvas.getContext('2d');
-          if (!ctx) return window.dgShareArticle();
-
-          // Background paper + bold ink frame
-          ctx.fillStyle = '#080C1C';
-          ctx.fillRect(0, 0, 1080, 1350);
-
-          // Subtle halftone dots
-          ctx.fillStyle = 'rgba(246,185,26,0.14)';
-          for (let y = 36; y < 1350; y += 36) {
-            for (let x = 36; x < 1080; x += 36) {
-              ctx.beginPath();
-              ctx.arc(x, y, 2.2, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-
-          // Inner cream zine card
-          ctx.fillStyle = '#FAF5E8';
-          ctx.fillRect(68, 86, 944, 1178);
-          ctx.strokeStyle = '#F6B91A';
-          ctx.lineWidth = 10;
-          ctx.strokeRect(68, 86, 944, 1178);
-
-          // Top masthead bar
-          ctx.fillStyle = '#080C1C';
-          ctx.fillRect(68, 86, 944, 108);
-          ctx.fillStyle = '#F6B91A';
-          ctx.font = '900 30px monospace';
-          const dgCardBrand = (dgCurrentSharePayload && dgCurrentSharePayload.brand) ? dgCurrentSharePayload.brand : 'DAYIGO! SIDE B';
-          ctx.fillText(dgCardBrand + '  •  ' + (window._dgIssueCode || 'DAYIGO!'), 116, 152);
-
-          // Kicker pill
-          const metaTxt = (document.getElementById('dgReaderKicker') || {}).textContent || 'PUTARAN HARI INI';
-          ctx.fillStyle = '#F6B91A';
-          ctx.fillRect(116, 246, Math.min(820, metaTxt.length * 16 + 44), 48);
-          ctx.fillStyle = '#080C1C';
-          ctx.font = '900 22px monospace';
-          ctx.fillText(metaTxt.toUpperCase().slice(0, 46), 138, 278);
-
-          // Word-wrap helper
-          function wrapText(text, x, y, maxW, lineH, maxLines) {
-            const words = String(text || '').split(/\s+/);
-            let line = '', lines = 0;
-            for (let i = 0; i < words.length; i++) {
-              const test = line ? line + ' ' + words[i] : words[i];
-              if (ctx.measureText(test).width > maxW && line) {
-                ctx.fillText(line, x, y);
-                y += lineH;
-                lines++;
-                if (lines >= maxLines - 1) {
-                  line = words.slice(i).join(' ');
-                  break;
-                }
-                line = words[i];
-              } else {
-                line = test;
-              }
-            }
-            if (line) { ctx.fillText(line, x, y); y += lineH; }
-            return y;
-          }
-
-          // Title
-          ctx.fillStyle = '#080C1C';
-          ctx.font = '900 48px sans-serif';
-          const titleY = wrapText(dgCurrentSharePayload.title || 'DayiGO! Side B', 116, 366, 840, 58, 3);
-
-          // Divider
-          ctx.fillStyle = '#080C1C';
-          ctx.fillRect(116, titleY + 12, 848, 5);
-
-          // Big Pull Quote
-          ctx.fillStyle = '#080C1C';
-          ctx.font = '800 44px serif';
-          const _genericQuotes = /Satu album utuh tanpa tombol acak|Rekaman yang dirawat dengan instrumen asli|Lagu yang enak di volume pelan|Cerita kecil di balik sesi rekaman/i;
-          const _rawQuote = String(dgCurrentSharePayload.quote || '').trim();
-          const _safeShareBody = (!_rawQuote || _genericQuotes.test(_rawQuote))
-            ? String(dgCurrentSharePayload.summary || dgCurrentSharePayload.desc || dgCurrentSharePayload.tldr || '').trim()
-            : _rawQuote;
-          const qY = wrapText(_safeShareBody || dgCurrentSharePayload.title || '', 116, titleY + 92, 840, 56, 7);
-
-          // Bottom divider & editorial QR stamp footer (zero ugly domain text!)
-          const footLineY = Math.max(qY + 24, 1040);
-          ctx.fillStyle = '#080C1C';
-          ctx.fillRect(116, footLineY, 848, 4);
-
-          ctx.fillStyle = '#080C1C';
-          ctx.font = '800 24px monospace';
-          ctx.fillText('SIDE A BUAT MUTER,', 116, footLineY + 72);
-          ctx.fillText('SIDE B BUAT BACA.', 116, footLineY + 108);
-          ctx.fillStyle = '#F44E9B';
-          ctx.font = '900 20px monospace';
-          ctx.fillText('SCAN QR TO OPEN DAYIGO! ↗', 116, footLineY + 152);
-
-          // Draw crisp dynamic offline Risograph QR Stamp (deep-links to active article/spill slug!)
-          const qrSize = 186;
-          const qrX = 964 - qrSize;
-          const qrY = footLineY + 26;
-          const _qrTargetUrl = (typeof window.dgBuildShareUrl === 'function')
-            ? window.dgBuildShareUrl(dgCurrentSharePayload)
-            : 'https://dayigo.fun/';
-          if (typeof window.dgRenderQrToCanvas === 'function') {
-            window.dgRenderQrToCanvas(ctx, _qrTargetUrl, qrX, qrY, qrSize);
-          }
-
-          if (canvas.toBlob) {
-            canvas.toBlob(function(blob) {
-              if (!blob) return dgShowReaderToast('Gagal membuat kartu');
-              const fname = 'dayigo-sideb-quote.png';
-              if (navigator.share && typeof File === 'function') {
-                const file = new File([blob], fname, { type: 'image/png' });
-                if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-                  navigator.share({ files: [file], title: dgCurrentSharePayload.title || 'DayiGO! Side B' }).catch(function(){});
-                  return;
-                }
-              }
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = fname;
-              document.body.appendChild(a);
-              a.click();
-              document.body.removeChild(a);
-              setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-              dgShowReaderToast('Kartu kutipan 4:5 siap dipost!');
-            }, 'image/png');
-          } else {
-            dgShowReaderToast('Kartu kutipan siap!');
-          }
-        } catch (err) {
-          window.dgShareArticle();
+        const metaTxt = ((document.getElementById('dgReaderKicker') || {}).textContent || '').trim();
+        const titleTxt = ((dgCurrentSharePayload && dgCurrentSharePayload.title) || 'DayiGO! Side B').trim();
+        const _genericQuotes = /Satu album utuh tanpa tombol acak|Rekaman yang dirawat dengan instrumen asli|Lagu yang enak di volume pelan|Cerita kecil di balik sesi rekaman/i;
+        const _rawQuote = String((dgCurrentSharePayload && dgCurrentSharePayload.quote) || '').trim();
+        const _fallbackNarasi = String(
+          (dgCurrentSharePayload && (dgCurrentSharePayload.summary || dgCurrentSharePayload.desc || dgCurrentSharePayload.tldr)) ||
+          ((document.getElementById('dgReaderTldr') || {}).textContent || '').replace(/^intinya\s*[•·:]?\s*/i, '') ||
+          ''
+        ).trim();
+        const narasiTxt = (!_rawQuote || _genericQuotes.test(_rawQuote))
+          ? (_fallbackNarasi || 'Baca cerita lengkap, konteks, dan rekomendasi pilihannya langsung di DayiGO!.')
+          : _rawQuote;
+        const hookTxt = metaTxt
+          ? metaTxt.toUpperCase().slice(0, 34)
+          : 'YANG WAJIB LO TAU HARI INI';
+        if (typeof window.dgOpenShareCard === 'function') {
+          window.dgOpenShareCard({
+            badge: (dgCurrentSharePayload && dgCurrentSharePayload.brand) || 'DAYIGO! • STORY',
+            hook: hookTxt,
+            title: titleTxt,
+            sub: narasiTxt,
+            url: (typeof window.dgBuildShareUrl === 'function') ? window.dgBuildShareUrl(dgCurrentSharePayload) : 'https://dayigo.fun/'
+          });
+          return;
         }
+        if (typeof window.dgShareArticle === 'function') window.dgShareArticle();
       };
 
       let dgCurrentArticleKey = '';
@@ -19281,7 +20094,7 @@ function startJourneyClock() {
     "origin": "Asia",
     "album": "For Beautiful Human Life (2003)",
     "label": "Universal Music Japan",
-    "duration": "Rak Khusus Andari",
+    "duration": "Rak Khusus DayiGO!",
     "cardNote": "Harmoni vokal lembut dan progresi kord jazz Jepang yang nyaman di telinga.",
     "quote": "Kordnya berpindah halus seperti sore mendung yang tetap terasa lega.",
     "story": "Karya duo kakak-beradik Horikome yang menjadi rujukan pop jazzy Jepang awal 2000-an.",
@@ -19297,7 +20110,7 @@ function startJourneyClock() {
     "origin": "Global",
     "album": "The Garden (2006)",
     "label": "Atlantic / Ultimate Dilemma",
-    "duration": "Rak Khusus Andari",
+    "duration": "Rak Khusus DayiGO!",
     "cardNote": "Perpaduan vokal khas Sia dan aransemen organ analog yang menenangkan.",
     "quote": "Suaranya mengapung rapi di atas drum kering tanpa efek berlebihan.",
     "story": "Track dari album The Garden yang mempertemukan duo produser Inggris dengan karakter vokal mentah Sia.",
@@ -19313,7 +20126,7 @@ function startJourneyClock() {
     "origin": "Asia",
     "album": "Kyoiku (2004)",
     "label": "Virgin / EMI Japan",
-    "duration": "Wajib Putar Andari",
+    "duration": "Wajib Putar DayiGO!",
     "cardNote": "Energi rock-jazz Tokyo dengan permainan gitar dan piano yang sangat presisi.",
     "quote": "Melompat dari kord jazz ke energi gitar dalam satu ketukan bersih.",
     "story": "Singel debut band bentukan Ringo Sheena yang langsung membedakan diri dari arus pop Jepang biasa.",
@@ -19329,7 +20142,7 @@ function startJourneyClock() {
     "origin": "Global",
     "album": "The Universe Smiles Upon You (2015)",
     "label": "Night Time Stories / Dead Oceans",
-    "duration": "Wajib Putar Andari",
+    "duration": "Wajib Putar DayiGO!",
     "cardNote": "Trio gitar-bass-drum asal Houston yang mengisi ruang kosong dengan pas.",
     "quote": "Tiga instrumen saja cukup bikin perjalanan terasa mengalir tanpa henti.",
     "story": "Lagu instrumental andalan dari album The Universe Smiles Upon You yang terinspirasi musik Asia Tenggara era 60-an.",
@@ -19345,7 +20158,7 @@ function startJourneyClock() {
     "origin": "Lokal",
     "album": "Centralismo (2005)",
     "label": "Aksara Records",
-    "duration": "Rak Khusus Andari",
+    "duration": "Rak Khusus DayiGO!",
     "cardNote": "Pop sinematik Jakarta dengan tiupan brass dan vokal bergantian yang akrab.",
     "quote": "Seperti menonton potongan film kota lama langsung dari jendela kereta.",
     "story": "Salah satu lagu paling dikenang dari album debut Centralismo yang direkam hangat di Jakarta.",
@@ -20578,7 +21391,7 @@ function startJourneyClock() {
             extra: JSON.stringify({ status: 'Tamat', fav: fav, note: note, rating: rating })
           });
         }
-        dgShowReaderToast('Catatan tersimpan & auto-sync ke Sheet');
+        dgShowReaderToast('Catatan tersimpan!');
       };
       window.dgOpenAlbum360Reader = function() {
         const item = dgA360List[dgA360Idx % dgA360List.length];
@@ -20763,9 +21576,9 @@ function startJourneyClock() {
               if (badge) {
                 const dt = (gasSb.rows.find(x => x.Updated_At) || {}).Updated_At || '';
                 badge.textContent = dt ? ('● Live • ' + String(dt).slice(5, 10) + ' ↻') : '● Live ↻';
-                badge.title = 'Tersinkron langsung dari Apps Script API';
+                badge.title = 'Diperbarui otomatis';
               }
-              if (force) dgShowReaderToast('Side B tersinkron dari Apps Script!');
+              if (force) dgShowReaderToast('Side B diperbarui!');
               return true;
             }
           } catch (_) {}
@@ -20789,7 +21602,7 @@ function startJourneyClock() {
               const dt = (rows.find(x => x.Updated_At) || {}).Updated_At || '';
               badge.textContent = dt ? ('● Live • ' + String(dt).slice(5, 10) + ' ↻') : '● Live ↻';
             }
-            if (force) dgShowReaderToast('Side B tersinkron dari Sheet!');
+            if (force) dgShowReaderToast('Side B diperbarui!');
             return true;
           }
         } catch (err) {
@@ -20806,9 +21619,9 @@ function startJourneyClock() {
                 if (badge) {
                   const dt = (rows.find(x => x.Updated_At) || {}).Updated_At || '';
                   badge.textContent = dt ? ('● Live • ' + String(dt).slice(5, 10) + ' ↻') : '● Live ↻';
-                  badge.title = 'Tersinkron live dari Google Sheet (JSONP)';
+                  badge.title = 'Diperbarui otomatis';
                 }
-                if (force) dgShowReaderToast('Side B tersinkron dari Sheet!');
+                if (force) dgShowReaderToast('Side B diperbarui!');
                 return true;
               }
             } catch (jpErr) {
@@ -20820,7 +21633,7 @@ function startJourneyClock() {
   badge.textContent = '○ Lokal ↻';
   badge.title = 'Sync Side B gagal (' + msg + ') — klik untuk coba lagi';
   badge.dataset.lastErr = msg;
-  if (force && typeof dgShowReaderToast === 'function') dgShowReaderToast('Side B sync: ' + msg);
+  try { if (force) console.warn('[DayiGO!] Side B refresh skipped:', msg); } catch (e) {}
 }
         }
         return false;
@@ -22002,7 +22815,7 @@ function startJourneyClock() {
               key: '',
               title: txt,
               artist: 'Rak Khusus Side B',
-              note: 'Koleksi putaran spesial yang tersinkron langsung dari lembar kerja Side B.',
+              note: 'Koleksi putaran spesial edisi Side B hari ini.',
               quote: '',
               url: a.href
             });
@@ -22238,7 +23051,7 @@ function startJourneyClock() {
         const tEl = document.getElementById('dgVinylTitle');
         const aEl = document.getElementById('dgVinylArtist');
         if (tEl) tEl.textContent = 'Menyinkronkan tracklist hari ini...';
-        if (aEl) aEl.textContent = 'Mengambil Side B & Album Harian dari Google Sheet';
+        if (aEl) aEl.textContent = 'Memuat pilihan Side B & Album hari ini…';
         return;
       }
       const cur = v10State.tracks[v10State.activeIdx] || v10State.tracks[0];
@@ -23647,7 +24460,7 @@ function startJourneyClock() {
   <footer id="dgLockedFooter" role="contentinfo" aria-label="Footer DayiGO!">
     <button type="button" class="dg-lf-brand" onclick="if(typeof switchTab==='function') switchTab('frontpage'); window.scrollTo({top:0,behavior:'smooth'});" aria-label="Beranda DayiGO!">
       <span class="dg-lf-word">DayiGO!</span>
-      <span class="dg-lf-ver">v260</span>
+      <span class="dg-lf-ver">v266</span>
       <span class="dg-lf-tag">Independent Daily Culture</span>
     </button>
     <div class="dg-lf-right">
@@ -24348,21 +25161,21 @@ function startJourneyClock() {
     <span>Atas</span>
   </button>
 
-  <button type="button" id="dgShareFab" aria-label="Buat kartu IG Story" onclick="window.dgOpenShareCard()">
+  <button type="button" id="dgShareFab" aria-label="Bikin kartu buat di-share ke Story" onclick="window.dgOpenShareCard()">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-    <span>Kartu</span>
+    <span>Post IG</span>
   </button>
 
   <div id="dgShareCardModal" role="dialog" aria-modal="true" aria-label="Kartu Story DayiGO!">
     <div class="dg-sc-sheet">
       <div class="dg-sc-head">
-        <span>KARTU STORY 9:16</span>
+        <span>SIAP POST KE STORY</span>
         <button type="button" class="dg-sc-close" onclick="document.getElementById('dgShareCardModal').classList.remove('is-open')">Tutup</button>
       </div>
       <canvas id="dgShareCanvas" width="1080" height="1920"></canvas>
       <div class="dg-sc-actions">
-        <button type="button" class="dg-sc-btn is-primary" id="dgShareDownloadBtn">Simpan PNG</button>
-        <button type="button" class="dg-sc-btn is-dark" id="dgShareNativeBtn">Bagikan</button>
+        <button type="button" class="dg-sc-btn is-primary" id="dgShareDownloadBtn">Simpan ke Galeri</button>
+        <button type="button" class="dg-sc-btn is-dark" id="dgShareNativeBtn">Share Sekarang</button>
       </div>
     </div>
   </div>
@@ -24433,21 +25246,58 @@ function startJourneyClock() {
       return y + (count + 1) * lineH;
     }
 
+    let _dgBrandIconImg = null;
+    function loadBrandIcon() {
+      return new Promise(function(resolve) {
+        if (_dgBrandIconImg && _dgBrandIconImg.complete && _dgBrandIconImg.naturalWidth > 0) {
+          return resolve(_dgBrandIconImg);
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function() { _dgBrandIconImg = img; resolve(img); };
+        img.onerror = function() {
+          const fb = new Image();
+          fb.crossOrigin = 'anonymous';
+          fb.onload = function() { _dgBrandIconImg = fb; resolve(fb); };
+          fb.onerror = function() { resolve(null); };
+          fb.src = './apple-touch-icon.png';
+        };
+        img.src = './dayigo-icon-512.png';
+      });
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
     function pickShareContext() {
-      // 1. Jika reader artikel/spill sedang terbuka, pakai slug artikel yang aktif
+      // 1. Jika reader artikel/spill sedang terbuka
       const readerOpen = document.querySelector('#dgReaderModal.open, .dg-reader-backdrop.open, .dg-reader-overlay.is-open');
       const activeKey = (typeof dgCurrentArticleKey === 'string') ? dgCurrentArticleKey.trim() : '';
       if (readerOpen && activeKey && activeKey !== 'custom' && activeKey !== 'card') {
         const shareTitle = (typeof dgCurrentSharePayload === 'object' && dgCurrentSharePayload && dgCurrentSharePayload.title)
           ? dgCurrentSharePayload.title
           : 'DayiGO! Side B';
-        const shareSub = (typeof dgCurrentSharePayload === 'object' && dgCurrentSharePayload && dgCurrentSharePayload.quote)
-          ? dgCurrentSharePayload.quote
-          : 'Baca lengkap di DayiGO!';
+        const shareSub = (typeof dgCurrentSharePayload === 'object' && dgCurrentSharePayload && (dgCurrentSharePayload.quote || dgCurrentSharePayload.summary || dgCurrentSharePayload.tldr))
+          ? (dgCurrentSharePayload.quote || dgCurrentSharePayload.summary || dgCurrentSharePayload.tldr)
+          : 'Baca versi lengkap, konteks, dan detail aslinya di DayiGO!.';
         const built = (typeof window.dgBuildShareUrl === 'function')
           ? window.dgBuildShareUrl(dgCurrentSharePayload)
           : 'https://dayigo.fun/';
-        return { badge: 'ARTIKEL • HARI INI', title: shareTitle, sub: shareSub, url: built };
+        return {
+          badge: 'DAYIGO! • ARTIKEL',
+          hook: 'BELUM BANYAK YANG NGEH',
+          title: shareTitle,
+          sub: shareSub,
+          url: built
+        };
       }
 
       // 2. Tab Side B (Putaran Hari Ini)
@@ -24459,153 +25309,289 @@ function startJourneyClock() {
         if (t) {
           return {
             badge: 'SIDE B • PUTARAN HARI INI',
+            hook: 'WAJIB PUTAR FULL ALBUM',
             title: t,
-            sub: a || 'Pilihan musik harian DayiGO!',
+            sub: (a ? a + ' — ' : '') + 'Cocok buat nemenin perjalanan santai, kopi pelan, atau momen tanpa distraksi hari ini.',
             articleKey: (window._dgActiveAlbumKey || 'live-alb-1')
           };
         }
       }
 
-      // 3. Frontpage / Cover Story — cocokkan judul ke WHATS_ON_TOPICS agar QR direct ke ?spill=<idx>
+      // 3. Frontpage / Cover Story
       const cover = document.querySelector('#tab-frontpage h1, #tab-frontpage h2, .cover-title');
       if (cover && cover.textContent.trim()) {
         const cTitle = cover.textContent.trim();
         let matchedIdx = 0;
+        let matchedDesc = 'Kabar budaya, musik, dan spot harian pilihan yang lagi paling layak lo ikutin hari ini.';
         if (typeof WHATS_ON_TOPICS !== 'undefined' && Array.isArray(WHATS_ON_TOPICS) && WHATS_ON_TOPICS.length > 0) {
           const low = cTitle.toLowerCase().slice(0, 28);
           const found = WHATS_ON_TOPICS.findIndex(x => String(x && x.title || '').toLowerCase().includes(low));
           matchedIdx = found >= 0 ? found : 0;
+          const topic = WHATS_ON_TOPICS[matchedIdx];
+          if (topic && (topic.summary || topic.tldr || topic.desc)) {
+            matchedDesc = String(topic.summary || topic.tldr || topic.desc).trim();
+          }
         }
         return {
           badge: 'COVER STORY • HARI INI',
+          hook: 'YANG LAGI RAME HARI INI',
           title: cTitle,
-          sub: 'Kurasi budaya, musik, dan spot harian.',
+          sub: matchedDesc,
           spillIdx: matchedIdx
         };
       }
 
-      // 4. Tab-level deep links untuk semua tab lain (Spill, Finds, Spin, Arcade, Paspor)
+      // 4. Tab-level deep links
       const isVis = function(id) {
         const el = document.getElementById(id);
         return !!(el && el.style.display !== 'none' && !el.classList.contains('hidden'));
       };
       if (isVis('tab-spill')) {
-        return { badge: 'SPILL • KABAR HARI INI', title: 'Spill & Kurasi Kota Hari Ini', sub: 'Isu budaya, pameran, dan musik pilihan DayiGO!', url: 'https://dayigo.fun/?tab=spill' };
+        return {
+          badge: 'SPILL • EDISI HARI INI',
+          hook: 'BIAR NGGAK KETINGGALAN OBROLAN',
+          title: 'Spill Seru Buat Bahan Tongkrongan',
+          sub: 'Dari isu budaya, jadwal gigs, sampai kabar kota paling segar — dikemas singkat biar gampang dicerna.',
+          url: 'https://dayigo.fun/?tab=spill'
+        };
       }
       if (isVis('tab-radar')) {
-        return { badge: 'FINDS • SPOT PILIHAN', title: 'Finds Jabodetabek DayiGO!', sub: 'Kopi, ruang dengar, galeri, dan spot akhir pekan.', url: 'https://dayigo.fun/?tab=finds' };
+        return {
+          badge: 'FINDS • SPOT PILIHAN',
+          hook: 'ANTI ZONK BUAT HANGOUT',
+          title: 'Spot Nongkrong Andalan Minggu Ini',
+          sub: 'Dari kopi pelan sampai galeri kece di sekitar Jabodetabek, lengkap dengan vibe dan alasan kenapa layak didatangi.',
+          url: 'https://dayigo.fun/?tab=finds'
+        };
       }
       if (isVis('tab-kocok')) {
-        return { badge: 'SPIN • IDE AKHIR PEKAN', title: 'Spin Ide DayiGO!', sub: 'Putar rekomendasi spot & suasana sesuai mood.', url: 'https://dayigo.fun/?tab=spin' };
+        return {
+          badge: 'SPIN • ANTI WACANA',
+          hook: 'BINGUNG MAU KE MANA?',
+          title: 'Putar Aja, Biar Rencana Jalan',
+          sub: 'Sekali putar langsung dapet ide nongkrong sesuai mood lo. Nggak perlu debat lama di grup chat lagi.',
+          url: 'https://dayigo.fun/?tab=spin'
+        };
       }
       if (isVis('tab-nunggu')) {
-        return { badge: 'ARCADE • SANTAI SEJENAK', title: 'DayiGO! Arcade', sub: 'Main santai sambil nunggu kopi atau jadwal.', url: 'https://dayigo.fun/?tab=arcade' };
+        return {
+          badge: 'ARCADE • MINI GAME',
+          hook: 'ISENG TAPI NAGIH',
+          title: 'Main Bentar Sambil Nunggu Pesanan',
+          sub: 'Dari Gowes Kebun Raya sampai tebak kultur, cobain sekarang terus kirim skor lo ke temen.',
+          url: 'https://dayigo.fun/?tab=arcade'
+        };
       }
       if (isVis('tab-passport')) {
-        return { badge: 'PASPOR • KOLEKSI', title: 'Paspor DayiGO!', sub: 'Catatan baca, simpanan spot, dan putaran favorit.', url: 'https://dayigo.fun/?tab=paspor' };
+        return {
+          badge: 'PASPOR • JEJAK GUE',
+          hook: 'ARSIP NONGKRONG PRIBADI',
+          title: 'Rekap Spot & Bacaan Favorit Gue',
+          sub: 'Semua tempat incaran, jejak kunjungan, dan vibe pilihan gue tersimpan rapi di satu paspor harian.',
+          url: 'https://dayigo.fun/?tab=paspor'
+        };
       }
       return {
-        badge: 'INDEPENDENT DAILY CULTURE',
-        title: 'DayiGO! Weekend & Daily Picks',
-        sub: 'Kurasi musik Side B, Spill, dan spot Finds Jabodetabek.',
+        badge: 'DAYIGO! • DAILY ZINE',
+        hook: 'MOOD HARI INI',
+        title: 'Nongkrong Cerdas, Anti Wacana',
+        sub: 'Lagu asik, kabar seru, dan spot kece buat nemenin hari lo — update tiap pagi tanpa basa-basi.',
         url: 'https://dayigo.fun/?tab=spill'
       };
+    }
+
+    function renderStoryPoster(canvas, ctx, info, brandIcon) {
+      // Background Obsidian + Halftone dots
+      ctx.fillStyle = '#080C1C';
+      ctx.fillRect(0, 0, 1080, 1920);
+      ctx.fillStyle = 'rgba(216,255,62,0.08)';
+      for (let gx = 38; gx < 1080; gx += 46) {
+        for (let gy = 38; gy < 1920; gy += 46) {
+          ctx.beginPath();
+          ctx.arc(gx, gy, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Top & Bottom Risograph color bars
+      ctx.fillStyle = '#F7B500'; ctx.fillRect(0, 0, 360, 22);
+      ctx.fillStyle = '#FF3D8A'; ctx.fillRect(360, 0, 360, 22);
+      ctx.fillStyle = '#D8FF3E'; ctx.fillRect(720, 0, 360, 22);
+      ctx.fillStyle = '#D8FF3E'; ctx.fillRect(0, 1898, 360, 22);
+      ctx.fillStyle = '#FF3D8A'; ctx.fillRect(360, 1898, 360, 22);
+      ctx.fillStyle = '#F7B500'; ctx.fillRect(720, 1898, 360, 22);
+
+      // Subtle safe-area top kicker (IG Story safe zone)
+      ctx.fillStyle = '#FAF5E8';
+      ctx.font = '800 24px ui-monospace, monospace';
+      ctx.fillText('DAYIGO!  •  DAILY ZINE  •  ' + (window._dgIssueCode || 'LIVE'), 84, 152);
+      ctx.fillStyle = '#D8FF3E';
+      ctx.font = '900 24px ui-monospace, monospace';
+      ctx.fillText('9:16 STORY', 852, 152);
+
+      // Main Cream Poster Card + Bold Offset Shadow
+      const cx = 72, cy = 200, cw = 936, ch = 1490;
+      ctx.fillStyle = '#FF3D8A';
+      drawRoundRect(ctx, cx + 22, cy + 22, cw, ch, 34);
+      ctx.fill();
+
+      ctx.fillStyle = '#FAF5E8';
+      drawRoundRect(ctx, cx, cy, cw, ch, 34);
+      ctx.fill();
+      ctx.strokeStyle = '#080C1C';
+      ctx.lineWidth = 10;
+      drawRoundRect(ctx, cx, cy, cw, ch, 34);
+      ctx.stroke();
+
+      // Header band inside card with real DayiGO! Brand Icon
+      ctx.save();
+      drawRoundRect(ctx, cx + 52, cy + 48, 108, 108, 26);
+      ctx.fillStyle = '#080C1C';
+      ctx.fill();
+      ctx.clip();
+      if (brandIcon) {
+        ctx.drawImage(brandIcon, cx + 52, cy + 48, 108, 108);
+      } else {
+        ctx.fillStyle = '#D8FF3E';
+        ctx.font = '900 44px system-ui, sans-serif';
+        ctx.fillText('D!', cx + 82, cy + 118);
+      }
+      ctx.restore();
+      ctx.strokeStyle = '#080C1C';
+      ctx.lineWidth = 6;
+      drawRoundRect(ctx, cx + 52, cy + 48, 108, 108, 26);
+      ctx.stroke();
+
+      ctx.fillStyle = '#080C1C';
+      ctx.font = '900 66px system-ui, -apple-system, sans-serif';
+      ctx.fillText('DayiGO!', cx + 184, cy + 106);
+      ctx.fillStyle = '#FF3D8A';
+      ctx.font = '800 26px system-ui, -apple-system, sans-serif';
+      ctx.fillText('Independent Daily Culture', cx + 186, cy + 144);
+
+      // Rotated zine pill on top right
+      ctx.save();
+      ctx.translate(cx + cw - 150, cy + 98);
+      ctx.rotate(-0.08);
+      ctx.fillStyle = '#D8FF3E';
+      drawRoundRect(ctx, -96, -34, 192, 68, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#080C1C';
+      ctx.lineWidth = 6;
+      drawRoundRect(ctx, -96, -34, 192, 68, 16);
+      ctx.stroke();
+      ctx.fillStyle = '#080C1C';
+      ctx.font = '900 28px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('DAILY ZINE', 0, 10);
+      ctx.restore();
+      ctx.textAlign = 'left';
+
+      // Thin divider below header
+      ctx.fillStyle = '#080C1C';
+      ctx.fillRect(cx + 52, cy + 190, cw - 104, 5);
+
+      // LAYER 1: HOOK (loud rotated sticker)
+      const hookStr = String(info.hook || 'YANG WAJIB LO TAU HARI INI').toUpperCase().slice(0, 34);
+      ctx.font = '900 30px system-ui, -apple-system, sans-serif';
+      const hookW = Math.min(cw - 140, Math.max(300, ctx.measureText(hookStr).width + 64));
+      ctx.fillStyle = '#080C1C';
+      drawRoundRect(ctx, cx + 60, cy + 240, hookW, 74, 14);
+      ctx.fill();
+      ctx.fillStyle = '#FF3D8A';
+      drawRoundRect(ctx, cx + 52, cy + 232, hookW, 74, 14);
+      ctx.fill();
+      ctx.strokeStyle = '#080C1C';
+      ctx.lineWidth = 6;
+      drawRoundRect(ctx, cx + 52, cy + 232, hookW, 74, 14);
+      ctx.stroke();
+      ctx.fillStyle = '#FAF5E8';
+      ctx.fillText(hookStr, cx + 82, cy + 280);
+
+      // Badge label right under hook
+      ctx.fillStyle = '#080C1C';
+      ctx.font = '800 24px ui-monospace, monospace';
+      ctx.fillText(String(info.badge || 'DAYIGO! • STORY').toUpperCase().slice(0, 38), cx + 56, cy + 356);
+
+      // LAYER 2: HEADLINE (big bold editorial headline)
+      ctx.fillStyle = '#080C1C';
+      ctx.font = '900 72px system-ui, -apple-system, sans-serif';
+      const headlineEndY = drawWrapped(ctx, info.title || 'DayiGO!', cx + 52, cy + 448, cw - 104, 88, 5);
+
+      // LAYER 3: NARASI (cream-tinted narrative box with pink left bar)
+      const narBoxY = Math.min(cy + 940, Math.max(headlineEndY + 34, cy + 680));
+      const narBoxH = Math.min(340, (cy + 1220) - narBoxY);
+      ctx.fillStyle = '#F2EBD5';
+      drawRoundRect(ctx, cx + 52, narBoxY, cw - 104, narBoxH, 20);
+      ctx.fill();
+      ctx.strokeStyle = '#080C1C';
+      ctx.lineWidth = 5;
+      drawRoundRect(ctx, cx + 52, narBoxY, cw - 104, narBoxH, 20);
+      ctx.stroke();
+      ctx.fillStyle = '#FF3D8A';
+      ctx.fillRect(cx + 52, narBoxY + 18, 12, narBoxH - 36);
+
+      ctx.fillStyle = '#080C1C';
+      ctx.font = '700 36px system-ui, -apple-system, sans-serif';
+      const narasiLines = Math.max(2, Math.floor((narBoxH - 56) / 50));
+      drawWrapped(
+        ctx,
+        String(info.sub || 'Baca cerita lengkap dan rekomendasi pilihannya di DayiGO!.').trim(),
+        cx + 90,
+        narBoxY + 66,
+        cw - 178,
+        50,
+        narasiLines
+      );
+
+      // Bottom Footer + Dynamic QR Stamp
+      const footY = cy + 1256;
+      ctx.fillStyle = '#080C1C';
+      ctx.fillRect(cx + 52, footY, cw - 104, 5);
+
+      ctx.fillStyle = '#080C1C';
+      ctx.font = '900 34px system-ui, -apple-system, sans-serif';
+      ctx.fillText('Baca full & ikut nongkrong!', cx + 52, footY + 72);
+      ctx.fillStyle = '#FF3D8A';
+      ctx.font = '800 26px system-ui, -apple-system, sans-serif';
+      ctx.fillText('Scan QR di kanan → langsung kebuka', cx + 52, footY + 114);
+      const _storyQrUrl = (typeof window.dgBuildShareUrl === 'function')
+        ? window.dgBuildShareUrl(info)
+        : 'https://dayigo.fun/';
+      ctx.fillStyle = '#080C1C';
+      ctx.font = '700 22px ui-monospace, monospace';
+      ctx.fillText(_storyQrUrl.replace('https://', '').slice(0, 32), cx + 52, footY + 158);
+
+      const qrSize = 184;
+      const qrX = cx + cw - 52 - qrSize;
+      const qrY = footY + 24;
+      if (typeof window.dgRenderQrToCanvas === 'function') {
+        window.dgRenderQrToCanvas(ctx, _storyQrUrl, qrX, qrY, qrSize);
+      }
+
+      // Tiny bottom caption outside poster card (IG Story safe zone)
+      ctx.fillStyle = 'rgba(250,245,232,0.72)';
+      ctx.font = '700 24px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('dayigo.fun  •  Post ke IG Story lo', 540, 1790);
+      ctx.textAlign = 'left';
     }
 
     window.dgOpenShareCard = function(customCtx) {
       const modal = document.getElementById('dgShareCardModal');
       const canvas = document.getElementById('dgShareCanvas');
       if (!modal || !canvas) return;
+      canvas.width = 1080;
+      canvas.height = 1920;
       const ctx = canvas.getContext('2d');
       const info = customCtx || pickShareContext();
 
-      // Background obsidian + zine halftone dots
-      ctx.fillStyle = '#080C1C';
-      ctx.fillRect(0, 0, 1080, 1920);
-      ctx.fillStyle = 'rgba(250,245,232,0.06)';
-      for (let gx = 40; gx < 1080; gx += 48) {
-        for (let gy = 40; gy < 1920; gy += 48) {
-          ctx.beginPath();
-          ctx.arc(gx, gy, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // Color bar accents
-      ctx.fillStyle = '#F7B500'; ctx.fillRect(0, 0, 360, 22);
-      ctx.fillStyle = '#FF3D8A'; ctx.fillRect(360, 0, 360, 22);
-      ctx.fillStyle = '#C9F53B'; ctx.fillRect(720, 0, 360, 22);
-
-      // Main cream zine poster card with pink offset shadow
-      ctx.fillStyle = '#FF3D8A';
-      ctx.fillRect(102, 232, 900, 1400);
-      ctx.fillStyle = '#FAF5E8';
-      ctx.fillRect(80, 210, 900, 1400);
-      ctx.strokeStyle = '#080C1C';
-      ctx.lineWidth = 10;
-      ctx.strokeRect(80, 210, 900, 1400);
-
-      // Brand header
-      ctx.fillStyle = '#080C1C';
-      ctx.font = '900 84px system-ui, -apple-system, sans-serif';
-      ctx.fillText('DayiGO!', 140, 340);
-
-      // Version pill
-      ctx.fillStyle = '#C9F53B';
-      ctx.fillRect(510, 278, 175, 74);
-      ctx.strokeStyle = '#080C1C';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(510, 278, 175, 74);
-      ctx.fillStyle = '#080C1C';
-      ctx.font = '900 38px system-ui, -apple-system, sans-serif';
-      ctx.fillText('LIVE', 556, 329);
-
-      // Badge pill
-      ctx.fillStyle = '#080C1C';
-      ctx.fillRect(140, 440, 560, 68);
-      ctx.fillStyle = '#F7B500';
-      ctx.font = '800 30px system-ui, -apple-system, sans-serif';
-      ctx.fillText(String(info.badge).toUpperCase().slice(0, 30), 170, 485);
-
-      // Main Title
-      ctx.fillStyle = '#080C1C';
-      ctx.font = '900 78px system-ui, -apple-system, sans-serif';
-      const nextY = drawWrapped(ctx, info.title, 140, 620, 780, 96, 6);
-
-      // Subtitle
-      ctx.fillStyle = '#2B3147';
-      ctx.font = '600 42px system-ui, -apple-system, sans-serif';
-      drawWrapped(ctx, info.sub, 140, Math.min(1260, nextY + 56), 780, 58, 4);
-
-      // Footer strip inside card — Risograph QR Stamp (zero domain text!)
-      ctx.fillStyle = '#080C1C';
-      ctx.fillRect(140, 1365, 780, 4);
-
-      ctx.fillStyle = '#080C1C';
-      ctx.font = '900 32px system-ui, -apple-system, sans-serif';
-      ctx.fillText('DayiGO!', 140, 1442);
-      ctx.fillStyle = '#FF3D8A';
-      ctx.font = '800 24px system-ui, -apple-system, sans-serif';
-      ctx.fillText('Daily Culture • Jakarta', 140, 1486);
-      ctx.fillStyle = '#080C1C';
-      ctx.font = '800 22px ui-monospace, monospace';
-      const _storyQrPreview = (typeof window.dgBuildShareUrl === 'function')
-        ? window.dgBuildShareUrl(info).replace('https://', '')
-        : 'dayigo.fun/';
-      ctx.fillText('SCAN QR • ' + _storyQrPreview.slice(0, 32), 140, 1534);
-
-      // Draw crisp dynamic offline Risograph QR Stamp (deep-links to active article/spill/story!)
-      const qrSize = 188;
-      const qrX = 920 - qrSize;
-      const qrY = 1392;
-      const _storyQrUrl = (typeof window.dgBuildShareUrl === 'function')
-        ? window.dgBuildShareUrl(info)
-        : 'https://dayigo.fun/';
-      if (typeof window.dgRenderQrToCanvas === 'function') {
-        window.dgRenderQrToCanvas(ctx, _storyQrUrl, qrX, qrY, qrSize);
-      }
-
+      // Render immediately so modal opens snappy, then repaint with loaded DayiGO! icon if needed
+      renderStoryPoster(canvas, ctx, info, _dgBrandIconImg);
       modal.classList.add('is-open');
+      loadBrandIcon().then(function(img) {
+        if (img) renderStoryPoster(canvas, ctx, info, img);
+      });
     };
 
     document.getElementById('dgShareDownloadBtn')?.addEventListener('click', function() {
