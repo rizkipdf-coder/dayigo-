@@ -9220,14 +9220,249 @@
         padding: 8px 10px;
       }
     }
+
+    /* v267 Cross-Channel Ecosystem Bridge inside Reader */
+    .dg-eco-bridge {
+      margin-top: 22px;
+      padding: 16px;
+      border-radius: 18px;
+      background: #F2EBD5;
+      border: 1.5px solid rgba(8, 12, 28, 0.18);
+    }
+    .dg-eco-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(8, 12, 28, 0.12);
+    }
+    .dg-eco-kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #080C1C;
+    }
+    .dg-eco-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: rgba(8, 12, 28, 0.62);
+    }
+    .dg-eco-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .dg-eco-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: #FAF5E8;
+      border: 1.5px solid rgba(8, 12, 28, 0.18);
+      color: #080C1C;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .dg-eco-btn:hover,
+    .dg-eco-btn:active {
+      border-color: #080C1C;
+      background: #FFFDF7;
+      transform: translateY(-1px);
+    }
+    .dg-eco-btn.is-story {
+      background: #D8FF3E;
+      border-color: #080C1C;
+    }
+    .dg-eco-btn strong {
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #080C1C;
+      margin-top: 2px;
+    }
+    .dg-eco-btn small {
+      font-size: 10.5px;
+      line-height: 1.3;
+      color: rgba(8, 12, 28, 0.68);
+    }
+    .dg-eco-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #080C1C;
+      color: #D8FF3E;
+    }
+    .dg-eco-tag.is-cobalt { background: #1D63B8; color: #FAF5E8; }
+    .dg-eco-tag.is-amber  { background: #F7B500; color: #080C1C; }
+    .dg-eco-tag.is-pink   { background: #FF3D8A; color: #FAF5E8; }
+    @media (max-width: 390px) {
+      .dg-eco-grid { grid-template-columns: 1fr; }
+    }
+
+    /* v268 Reader Footer Grounding, TLDR Spacing & Share Modal Z-Index Fix */
+    #dgShareCardModal {
+      z-index: 100000 !important;
+    }
+    #dgReaderModal .dg-reader-tldr {
+      line-height: 1.58 !important;
+      padding: 13px 15px !important;
+      border-radius: 14px !important;
+      border: 1.5px solid #080C1C !important;
+      background: #FFFDF7 !important;
+    }
+    #dgReaderModal .dg-reader-tldr strong {
+      display: block !important;
+      margin-bottom: 4px !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+      font-size: 10px !important;
+      font-weight: 900 !important;
+      letter-spacing: 0.08em !important;
+      text-transform: uppercase !important;
+      color: #FF3D8A !important;
+    }
+    #dgReaderModal .dg-reader-actions {
+      position: sticky !important;
+      bottom: 0 !important;
+      z-index: 15 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+      background: #F2EBD5 !important;
+      border-top: 2px solid #080C1C !important;
+      box-shadow: 0 -8px 20px rgba(8, 12, 28, 0.09) !important;
+    }
+    #dgReaderModal .dg-reader-actions .dg-footer-story-btn {
+      flex: 0 0 auto !important;
+      height: 44px !important;
+      padding: 0 14px !important;
+      border-radius: 999px !important;
+      background: #D8FF3E !important;
+      color: #080C1C !important;
+      border: 2px solid #080C1C !important;
+      box-shadow: 0 2px 0 #080C1C !important;
+      font-size: 12px !important;
+      font-weight: 900 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      cursor: pointer !important;
+      white-space: nowrap !important;
+    }
+    #dgReaderModal .dg-reader-actions .dg-footer-story-btn:active {
+      transform: translateY(1px) !important;
+      box-shadow: 0 1px 0 #080C1C !important;
+    }
+
+    /* v272 Global Mobile Responsive Containment & Audio Deck Fix */
+    html, body {
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+    }
+    section[id^="tab-"],
+    #dgAudioDeck,
+    .dg-deck,
+    .dg-deck-head,
+    .dg-deck-pills,
+    .dg-deck-framewrap,
+    .dg-deck-foot,
+    .dg-bd-card,
+    #dgBelokDikit,
+    .dg-sideb-band,
+    .dg-sec {
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+    #dgAudioDeck,
+    .dg-deck {
+      width: 100% !important;
+      overflow: hidden !important;
+    }
+    #tab-audio .dg-deck-head {
+      gap: 8px !important;
+    }
+    #tab-audio .dg-deck-brand {
+      min-width: 0 !important;
+      flex: 1 1 160px !important;
+    }
+    #tab-audio #dgDeckLabel {
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+    #tab-audio .dg-deck-pills {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      padding: 10px 12px 6px !important;
+      gap: 7px !important;
+      box-sizing: border-box !important;
+    }
+    #tab-audio .dg-deck-pill {
+      flex: 0 0 auto !important;
+      min-height: 34px !important;
+      padding: 5px 12px !important;
+      font-size: 10.5px !important;
+      line-height: 1.2 !important;
+    }
+    #tab-audio .dg-deck-framewrap {
+      width: 100% !important;
+      overflow: hidden !important;
+      padding: 4px 10px 8px !important;
+    }
+    #tab-audio .dg-deck-iframe {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      display: block !important;
+    }
+    @media (max-width: 640px) {
+      #tab-audio .dg-deck-foot {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        padding: 4px 12px 12px !important;
+      }
+      #tab-audio .dg-deck-foot-actions {
+        justify-content: flex-end !important;
+        flex-wrap: wrap !important;
+      }
+      #tab-audio .dg-deck-pills {
+        flex-wrap: wrap !important;
+        overflow-x: visible !important;
+      }
+      #tab-audio .dg-deck-pill {
+        max-width: 100% !important;
+        white-space: normal !important;
+        text-align: center !important;
+      }
+      iframe:not(#dgShareCanvas) {
+        max-width: 100% !important;
+      }
+    }
   </style>
 
 </head>
 <body class="zine-bg min-h-[100dvh] flex flex-col items-center">
 <div class="dg-v218-marquee" aria-hidden="true">
   <div class="dg-v218-marquee-track">
-    DayiGO! Nongkrong Cerdas Tiap Hari <span class="dg-v218-dot">●</span> Kopi Pelan, Obrolan Panjang <span class="dg-v218-dot">●</span> Putar Full Album <span class="dg-v218-dot">●</span> Pilihan Asli, No Fluff <span class="dg-v218-dot">●</span> Jabodetabek • Asia • Worldwide <span class="dg-v218-dot">●</span> Anti Wacana <span class="dg-v218-dot">●</span> DayiGO! Nongkrong Cerdas Tiap Hari <span class="dg-v218-dot">●</span> Kopi Pelan, Obrolan Panjang <span class="dg-v218-dot">●</span> Putar Full Album <span class="dg-v218-dot">●</span> Pilihan Asli, No Fluff <span class="dg-v218-dot">●</span> Jabodetabek • Asia • Worldwide <span class="dg-v218-dot">●</span> Anti Wacana
-  </div>
+        <span>DayiGO! Independent Daily Culture</span><span class="dg-v218-dot" aria-hidden="true">●</span><span>Slow Coffee, Good Reads</span><span class="dg-v218-dot" aria-hidden="true">●</span><span>City Notes &amp; Quiet Finds</span><span class="dg-v218-dot" aria-hidden="true">●</span><span>Spin the Whole Album</span><span class="dg-v218-dot" aria-hidden="true">●</span><span>Jabodetabek · Asia · Global</span><span class="dg-v218-dot" aria-hidden="true">●</span><span>Daily Picks, No Fluff</span><span class="dg-v218-dot" aria-hidden="true">●</span><span>DayiGO! Independent Daily Culture</span><span class="dg-v218-dot" aria-hidden="true">●</span><span>Slow Coffee, Good Reads</span><span class="dg-v218-dot" aria-hidden="true">●</span><span>City Notes &amp; Quiet Finds</span><span class="dg-v218-dot" aria-hidden="true">●</span><span>Spin the Whole Album</span><span class="dg-v218-dot" aria-hidden="true">●</span><span>Jabodetabek · Asia · Global</span><span class="dg-v218-dot" aria-hidden="true">●</span><span>Daily Picks, No Fluff</span><span class="dg-v218-dot" aria-hidden="true">●</span>
+      </div>
 </div>
 
   <!-- iOS Notch / Dynamic Island Safe-Area Shield -->
@@ -9322,8 +9557,8 @@
       <section id="tab-frontpage">
         <div id="fpCoverGrid" class="dg-cover-grid"></div>
 
-        <div class="dg-v266-edline" aria-label="Standar Editorial DayiGO!">
-          <span><i class="dg-v266-edline-dot" aria-hidden="true"></i>Edisi Harian · Sumber &amp; Perspektif Jelas</span>
+        <div class="dg-v266-edline" aria-label="Edisi Hari Ini">
+          <span><i class="dg-v266-edline-dot" aria-hidden="true"></i>Daily Culture · Music · City Notes</span>
           <span>Jakarta · Asia · Global</span>
         </div>
 
@@ -10378,15 +10613,15 @@
           <img id="footerMascotImg" src="" alt="" class="hidden" aria-hidden="true"  loading="lazy" decoding="async" />
           <div class="flex items-center gap-2">
             <span class="dg-syne font-extrabold text-2xl text-[#F5F2EB]">DayiGO!</span>
-            <span class="dg-tag-lime" id="dgFooterVerBadge">v264</span>
+            <span class="dg-tag-lime" id="dgFooterVerBadge">v274</span>
           </div>
           <p class="dg-mono text-[10px] uppercase tracking-wider opacity-60 mt-1">Independent Daily Culture · Jakarta</p>
         </div>
         <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="dg-mono text-[10.5px] uppercase px-3 py-1.5 border border-[#F5F2EB]/25 rounded-full hover:border-[#D8FF3E] self-start sm:self-auto">Top ↑</button>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-left">
-        <button type="button" onclick="switchTab('frontpage')" class="p-2.5 rounded border border-[#F5F2EB]/15 hover:border-[#D8FF3E] text-left"><span class="block dg-mono text-[9.5px] text-[#D8FF3E]">INDEX</span><span class="text-xs font-bold">Front Page</span></button>
-        <button type="button" onclick="openSourceIndexModal()" class="p-2.5 rounded border border-[#F5F2EB]/15 hover:border-[#D8FF3E] text-left"><span class="block dg-mono text-[9.5px] text-[#D8FF3E]">DESK</span><span class="text-xs font-bold">Sources</span></button>
+        <button type="button" onclick="switchTab('frontpage')" class="p-2.5 rounded border border-[#F5F2EB]/15 hover:border-[#D8FF3E] text-left"><span class="block dg-mono text-[9.5px] text-[#D8FF3E]">HOME</span><span class="text-xs font-bold">Front Page</span></button>
+        <button type="button" onclick="switchTab('spill')" class="p-2.5 rounded border border-[#F5F2EB]/15 hover:border-[#D8FF3E] text-left"><span class="block dg-mono text-[9.5px] text-[#D8FF3E]">READ</span><span class="text-xs font-bold">Daily Spill</span></button>
         <button type="button" onclick="openPlaylistModal()" class="p-2.5 rounded border border-[#F5F2EB]/15 hover:border-[#D8FF3E] text-left"><span class="block dg-mono text-[9.5px] text-[#D8FF3E]">SIDE B</span><span class="text-xs font-bold">Playlists</span></button>
         <button type="button" onclick="document.getElementById('btnAddSpot')?.click()" class="p-2.5 rounded bg-[#D8FF3E] text-[#0E0F12] text-left"><span class="block dg-mono text-[9.5px] opacity-70">CONTRIBUTE</span><span class="text-xs font-extrabold">Drop a Spot</span></button>
       </div>
@@ -11035,7 +11270,7 @@
     const SWR_CONFIG = Object.freeze({
       STATE_KEY: 'dayigo_state_v1',
       CACHE_KEY: 'dayigo_swr_cache',
-      CACHE_VERSION: 'v266', // Bump ke 'v2' jika struktur kolom Google Sheets berubah
+      CACHE_VERSION: 'v274', // Bump ke 'v2' jika struktur kolom Google Sheets berubah
       TIMEOUT_MS: 10000    // 10 detik AbortController timeout (antisipasi cold-start GAS)
     });
 
@@ -13972,6 +14207,11 @@ function startJourneyClock() {
     let activeSourceCat = 'all';
 
     function openSourceIndexModal() {
+      // Internal directory permanently hidden from public UI (Zero Kitchen-Leak)
+      if (!/[?&]kurator=1|\/kurator\b/i.test(String(window.location && window.location.href || ''))) {
+        if (typeof switchTab === 'function') switchTab('spill');
+        return;
+      }
       const cats = ['all', ...Array.from(new Set(SOURCE_DIRECTORY.map(s => s.cat)))];
       openModal(`
         <div class="flex items-start justify-between gap-2">
@@ -16338,6 +16578,11 @@ function startJourneyClock() {
     }
 
     function openPlaybookModal() {
+      // Internal index permanently hidden from public UI (Zero Kitchen-Leak)
+      if (!/[?&]kurator=1|\/kurator\b/i.test(String(window.location && window.location.href || ''))) {
+        if (typeof switchTab === 'function') switchTab('radar');
+        return;
+      }
       const weights = (state.playbook && state.playbook.weights && state.playbook.weights.length)
         ? state.playbook.weights : DEFAULT_PLAYBOOK_WEIGHTS;
       const stampedCats = new Set((state.logs || []).map(l => l.Playbook_Category || inferPlaybookCategory(l)));
@@ -16425,7 +16670,7 @@ function startJourneyClock() {
           hint: rawSummary ? rawSummary.slice(0, 110) + (rawSummary.length > 110 ? '...' : '') : '',
           options: shuffleArr([ans, ...wrong]),
           answer: ans,
-          explain: `${sp.title} (${sp.signal || 'Growing'}, skor ${sp.score || 21}/25) dari ${sp.source || 'Sumber Kurasi'}.`
+          explain: `${sp.title} masuk pilihan Daily Spill DayiGO!.`
         });
       });
 
@@ -16451,7 +16696,7 @@ function startJourneyClock() {
         const ans = sp.signal || 'Emerging';
         const opts = shuffleArr(['Emerging', 'Growing', 'Mainstream', 'Declining']);
         qs.push({
-          badge: 'Trend Detection • Tebak Sinyal',
+          badge: 'Daily Spill • Tebak Topik',
           prompt: `Apa status Trend Signal untuk "${sp.title}"?`,
           hint: `Kategori: ${normCat(sp.category || sp.cat) || 'Kurasi'} • Sumber: ${sp.source || ''}`,
           options: opts,
@@ -16460,18 +16705,19 @@ function startJourneyClock() {
         });
       }
 
-      // Q5: Guess Playbook Category of a live Source from 100 Source_Directory
-      if (sources.length) {
-        const src = sources[0];
-        const ans = src.cat || '01. Fashion';
-        const wrong = shuffleArr(PLAYBOOK_CATEGORIES.filter(c => c !== ans)).slice(0, 3);
+      // Q5: Guess Vibe/Kategori of a curated Good Finds spot (Zero Kitchen-Leak)
+      if (spots.length > 1) {
+        const sp2 = spots[1];
+        const ans = sp2.Kategori || 'Coffee Shop';
+        const allCats = ['Coffee Shop', 'Restoran & Kuliner', 'Art & Gallery', 'Bookstore & Zine', 'Listening Bar', 'Ruang Publik'];
+        const wrong = shuffleArr(allCats.filter(c => c !== ans)).slice(0, 3);
         qs.push({
-          badge: '100 Sources • Cek Referensi',
-          prompt: `Sumber referensi "${src.name}" (${src.country || 'ID/Global'}) memantau kategori apa?`,
-          hint: src.topics ? `Fokus: ${src.topics.slice(0, 95)}` : '',
+          badge: 'Good Finds • Tebak Tipe Spot',
+          prompt: `"${sp2.Nama_Tempat}" di ${sp2.Area_Zona || 'Jabodetabek'} paling dikenal sebagai spot apa?`,
+          hint: sp2.Vibe ? `Vibe: ${sp2.Vibe}` : '',
           options: shuffleArr([ans, ...wrong]),
           answer: ans,
-          explain: `${src.name} (${src.type || 'Media'}) adalah sumber aktif untuk ${ans}.`
+          explain: `${sp2.Nama_Tempat} masuk kategori ${ans} di area ${sp2.Area_Zona || 'Jabodetabek'}.`
         });
       }
 
@@ -19303,6 +19549,34 @@ function startJourneyClock() {
           <div class="dg-reader-body" id="dgReaderBody"></div>
           <div class="dg-reader-lineage" id="dgReaderLineage" style="display:none;"></div>
           <div class="dg-reader-factbox" id="dgReaderFacts"></div>
+          <div class="dg-eco-bridge" id="dgEcoBridge" aria-label="Next on DayiGO!">
+            <div class="dg-eco-head">
+              <span class="dg-eco-kicker">NEXT ON DAYIGO!</span>
+              <span class="dg-eco-sub" id="dgEcoSub">Listen · Explore · Share</span>
+            </div>
+            <div class="dg-eco-grid">
+              <button type="button" class="dg-eco-btn" id="dgEcoAudioBtn">
+                <span class="dg-eco-tag">LISTEN</span>
+                <strong>Side B</strong>
+                <small>Today's album &amp; full cuts</small>
+              </button>
+              <button type="button" class="dg-eco-btn" id="dgEcoFindsBtn">
+                <span class="dg-eco-tag is-cobalt">FINDS</span>
+                <strong id="dgEcoFindsLabel">Good Finds</strong>
+                <small id="dgEcoFindsHint">Quiet spots worth a visit</small>
+              </button>
+              <button type="button" class="dg-eco-btn" id="dgEcoSpinBtn">
+                <span class="dg-eco-tag is-amber">SPIN</span>
+                <strong>Plan a Route</strong>
+                <small>Quick picks for your day</small>
+              </button>
+              <button type="button" class="dg-eco-btn is-story" id="dgEcoStoryBtn">
+                <span class="dg-eco-tag is-pink">SHARE</span>
+                <strong>Share Story</strong>
+                <small>Save &amp; post to Instagram</small>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
       <div class="dg-reader-actions" id="dgReaderActions"></div>
@@ -19492,7 +19766,8 @@ function startJourneyClock() {
           const txt = (info && info.tldr) || fallbackTldr || '';
           const lbl = opts.tldrLabel || 'Intinya • 15 Detik';
           if (txt) {
-            tldrEl.innerHTML = '<strong>' + dgEsc(lbl) + '</strong>' + dgEsc(txt);
+            const _cleanTldrTxt = String(txt || '').replace(/^(?:intinya\s*[•·\-–]?\s*(?:15\s*detik)?\s*:?\s*)+/i, '').replace(/^oh\s+gitu\s*:?\s*/i, '');
+            tldrEl.innerHTML = '<strong>' + dgEsc(lbl) + '</strong> ' + dgEsc(_cleanTldrTxt);
             tldrEl.style.display = 'block';
           } else {
             tldrEl.style.display = 'none';
@@ -19623,11 +19898,11 @@ function startJourneyClock() {
           ''
         ).trim();
         const narasiTxt = (!_rawQuote || _genericQuotes.test(_rawQuote))
-          ? (_fallbackNarasi || 'Baca cerita lengkap, konteks, dan rekomendasi pilihannya langsung di DayiGO!.')
+          ? (_fallbackNarasi || 'Full story, context, and curated details inside DayiGO!.')
           : _rawQuote;
         const hookTxt = metaTxt
           ? metaTxt.toUpperCase().slice(0, 34)
-          : 'YANG WAJIB LO TAU HARI INI';
+          : 'WORTH A SLOW READ';
         if (typeof window.dgOpenShareCard === 'function') {
           window.dgOpenShareCard({
             badge: (dgCurrentSharePayload && dgCurrentSharePayload.brand) || 'DAYIGO! • STORY',
@@ -23031,9 +23306,13 @@ function startJourneyClock() {
       if (pill && pillTxt) {
         if (syncMeta && syncMeta.synced) {
           pill.setAttribute('data-status', 'live');
-          const ed = syncMeta.edition ? (syncMeta.edition + ' • ') : '';
-          const dt = syncMeta.date || todayIso;
-          pillTxt.textContent = 'LIVE • ' + ed + dt + (bonusLP.length ? ' • +Album Harian' : '');
+          const _edRaw = String(syncMeta.edition || '').trim();
+          const _dtRaw = String(syncMeta.date || todayIso).trim();
+          const _pillParts = ['LIVE'];
+          if (_edRaw) _pillParts.push(_edRaw);
+          if (_dtRaw && _dtRaw.toLowerCase() !== _edRaw.toLowerCase()) _pillParts.push(_dtRaw);
+          if (bonusLP.length) _pillParts.push('+Album Harian');
+          pillTxt.textContent = _pillParts.join(' • ');
         } else {
           pill.setAttribute('data-status', 'loading');
           pillTxt.textContent = 'Menyinkronkan edisi ' + todayIso + '...';
@@ -23586,7 +23865,32 @@ function startJourneyClock() {
     // Wrap dgOpenArticle to sync clean slug /side-b/artikel/<key> when inside Side B
     function enhanceMagazineReader(id) {
       try {
-        const titleEl = document.getElementById('dgReaderTitle');
+        function ensureFooterStoryBtn() {
+      const actions = document.getElementById('dgReaderActions');
+      if (!actions) return;
+      let btn = document.getElementById('dgReaderFooterStoryBtn');
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'dgReaderFooterStoryBtn';
+        btn.className = 'dg-footer-story-btn';
+        btn.setAttribute('aria-label', 'Buat kartu IG Story 9:16');
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Post IG</span>';
+        btn.addEventListener('click', function() {
+          if (typeof window.dgDownloadQuoteCard === 'function') window.dgDownloadQuoteCard();
+          else if (typeof window.dgOpenShareCard === 'function') window.dgOpenShareCard();
+        });
+        actions.insertBefore(btn, actions.firstChild);
+      }
+    }
+    const actionsEl = document.getElementById('dgReaderActions');
+    if (actionsEl && typeof MutationObserver === 'function' && !actionsEl.dataset.storyObs) {
+      actionsEl.dataset.storyObs = '1';
+      const aObs = new MutationObserver(ensureFooterStoryBtn);
+      aObs.observe(actionsEl, { childList: true });
+    }
+    ensureFooterStoryBtn();
+    const titleEl = document.getElementById('dgReaderTitle');
         const bodyEl = document.getElementById('dgReaderBody');
         const tldrEl = document.getElementById('dgReaderTldr');
         if (tldrEl && tldrEl.textContent) {
@@ -24460,7 +24764,7 @@ function startJourneyClock() {
   <footer id="dgLockedFooter" role="contentinfo" aria-label="Footer DayiGO!">
     <button type="button" class="dg-lf-brand" onclick="if(typeof switchTab==='function') switchTab('frontpage'); window.scrollTo({top:0,behavior:'smooth'});" aria-label="Beranda DayiGO!">
       <span class="dg-lf-word">DayiGO!</span>
-      <span class="dg-lf-ver">v266</span>
+      <span class="dg-lf-ver">v274</span>
       <span class="dg-lf-tag">Independent Daily Culture</span>
     </button>
     <div class="dg-lf-right">
@@ -24688,9 +24992,9 @@ function startJourneyClock() {
       wrap.innerHTML =
         '<div id="dgYtFullEmbedBar">' +
           '<span id="dgYtFullEmbedLabel">PUTAR PENUH • YOUTUBE AUDIO</span>' +
-          '<button type="button" id="dgYtFullEmbedClose" aria-label="Tutup pemutar penuh">Tutup</button>' +
+          '<a id="dgYtFullEmbedExt" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" style="font-size:10px;font-weight:800;color:#D8FF3E;text-decoration:none;border:1px solid rgba(216,255,62,0.5);border-radius:999px;padding:3px 9px;white-space:nowrap;">Buka YT ↗</a>' + '<button type="button" id="dgYtFullEmbedClose" aria-label="Tutup pemutar penuh">Tutup</button>' +
         '</div>' +
-        '<iframe id="dgYtFullEmbedFrame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+        '<iframe id="dgYtFullEmbedFrame" title="Pemutar Audio Side B" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
       bar.parentNode.insertBefore(wrap, bar.nextSibling);
       document.getElementById('dgYtFullEmbedClose').addEventListener('click', function() {
         wrap.classList.remove('is-open');
@@ -24713,7 +25017,12 @@ function startJourneyClock() {
         const fr = document.getElementById('dgYtFullEmbedFrame');
         const lb = document.getElementById('dgYtFullEmbedLabel');
         if (lb) lb.textContent = 'PUTAR PENUH • ' + String(title || '').toUpperCase().slice(0, 28);
-        if (fr) fr.src = 'https://www.youtube-nocookie.com/embed/' + vid + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+        const _ext = document.getElementById('dgYtFullEmbedExt');
+        if (_ext) _ext.href = 'https://www.youtube.com/watch?v=' + vid;
+        if (fr) {
+          const _ytOrigin = (window.location && /^https?:\/\//.test(window.location.origin)) ? ('&origin=' + encodeURIComponent(window.location.origin)) : '';
+          fr.src = 'https://www.youtube.com/embed/' + vid + '?playsinline=1&rel=0&modestbranding=1&enablejsapi=1' + _ytOrigin;
+        }
         wrap.classList.add('is-open');
         if (hint) hint.textContent = 'Memutar lagu penuh "' + title + '" langsung di dalam Side B.';
         if (btn) btn.textContent = 'Putar';
@@ -25287,13 +25596,13 @@ function startJourneyClock() {
           : 'DayiGO! Side B';
         const shareSub = (typeof dgCurrentSharePayload === 'object' && dgCurrentSharePayload && (dgCurrentSharePayload.quote || dgCurrentSharePayload.summary || dgCurrentSharePayload.tldr))
           ? (dgCurrentSharePayload.quote || dgCurrentSharePayload.summary || dgCurrentSharePayload.tldr)
-          : 'Baca versi lengkap, konteks, dan detail aslinya di DayiGO!.';
+          : 'Full story, context, and curated details inside DayiGO!.';
         const built = (typeof window.dgBuildShareUrl === 'function')
           ? window.dgBuildShareUrl(dgCurrentSharePayload)
           : 'https://dayigo.fun/';
         return {
           badge: 'DAYIGO! • ARTIKEL',
-          hook: 'BELUM BANYAK YANG NGEH',
+          hook: 'WORTH A SLOW READ',
           title: shareTitle,
           sub: shareSub,
           url: built
@@ -25309,9 +25618,9 @@ function startJourneyClock() {
         if (t) {
           return {
             badge: 'SIDE B • PUTARAN HARI INI',
-            hook: 'WAJIB PUTAR FULL ALBUM',
+            hook: 'ON REPEAT TODAY',
             title: t,
-            sub: (a ? a + ' — ' : '') + 'Cocok buat nemenin perjalanan santai, kopi pelan, atau momen tanpa distraksi hari ini.',
+            sub: (a ? a + ' — ' : '') + 'Warm cuts for slow drives, quiet coffee, and unhurried afternoons.',
             articleKey: (window._dgActiveAlbumKey || 'live-alb-1')
           };
         }
@@ -25322,7 +25631,7 @@ function startJourneyClock() {
       if (cover && cover.textContent.trim()) {
         const cTitle = cover.textContent.trim();
         let matchedIdx = 0;
-        let matchedDesc = 'Kabar budaya, musik, dan spot harian pilihan yang lagi paling layak lo ikutin hari ini.';
+        let matchedDesc = 'Culture notes, music, and thoughtful spots picked for today.';
         if (typeof WHATS_ON_TOPICS !== 'undefined' && Array.isArray(WHATS_ON_TOPICS) && WHATS_ON_TOPICS.length > 0) {
           const low = cTitle.toLowerCase().slice(0, 28);
           const found = WHATS_ON_TOPICS.findIndex(x => String(x && x.title || '').toLowerCase().includes(low));
@@ -25334,7 +25643,7 @@ function startJourneyClock() {
         }
         return {
           badge: 'COVER STORY • HARI INI',
-          hook: 'YANG LAGI RAME HARI INI',
+          hook: "TODAY'S LEAD",
           title: cTitle,
           sub: matchedDesc,
           spillIdx: matchedIdx
@@ -25349,53 +25658,53 @@ function startJourneyClock() {
       if (isVis('tab-spill')) {
         return {
           badge: 'SPILL • EDISI HARI INI',
-          hook: 'BIAR NGGAK KETINGGALAN OBROLAN',
-          title: 'Spill Seru Buat Bahan Tongkrongan',
-          sub: 'Dari isu budaya, jadwal gigs, sampai kabar kota paling segar — dikemas singkat biar gampang dicerna.',
+          hook: "WHAT WE'RE READING",
+          title: "Today's Spill, Worth Your Time",
+          sub: 'City notes, culture drops, and stories worth bringing to the table.',
           url: 'https://dayigo.fun/?tab=spill'
         };
       }
       if (isVis('tab-radar')) {
         return {
           badge: 'FINDS • SPOT PILIHAN',
-          hook: 'ANTI ZONK BUAT HANGOUT',
-          title: 'Spot Nongkrong Andalan Minggu Ini',
-          sub: 'Dari kopi pelan sampai galeri kece di sekitar Jabodetabek, lengkap dengan vibe dan alasan kenapa layak didatangi.',
+          hook: 'CURATED FINDS',
+          title: 'Quiet Corners & Good Spots',
+          sub: 'From calm coffee bars to galleries across Jabodetabek, picked for mood and timing.',
           url: 'https://dayigo.fun/?tab=finds'
         };
       }
       if (isVis('tab-kocok')) {
         return {
           badge: 'SPIN • ANTI WACANA',
-          hook: 'BINGUNG MAU KE MANA?',
-          title: 'Putar Aja, Biar Rencana Jalan',
-          sub: 'Sekali putar langsung dapet ide nongkrong sesuai mood lo. Nggak perlu debat lama di grup chat lagi.',
+          hook: 'NO OVERTHINKING',
+          title: 'Spin a Plan, Keep It Light',
+          sub: 'One tap for a calm route that fits your mood and pace today.',
           url: 'https://dayigo.fun/?tab=spin'
         };
       }
       if (isVis('tab-nunggu')) {
         return {
           badge: 'ARCADE • MINI GAME',
-          hook: 'ISENG TAPI NAGIH',
-          title: 'Main Bentar Sambil Nunggu Pesanan',
-          sub: 'Dari Gowes Kebun Raya sampai tebak kultur, cobain sekarang terus kirim skor lo ke temen.',
+          hook: 'WHILE YOU WAIT',
+          title: 'Quick Games Between Stops',
+          sub: 'From Gowes Kebun Raya to culture trivia — take a short break and share your score.',
           url: 'https://dayigo.fun/?tab=arcade'
         };
       }
       if (isVis('tab-passport')) {
         return {
           badge: 'PASPOR • JEJAK GUE',
-          hook: 'ARSIP NONGKRONG PRIBADI',
-          title: 'Rekap Spot & Bacaan Favorit Gue',
-          sub: 'Semua tempat incaran, jejak kunjungan, dan vibe pilihan gue tersimpan rapi di satu paspor harian.',
+          hook: 'PERSONAL ARCHIVE',
+          title: 'Stamps, Saves & Little Notes',
+          sub: 'A quiet log of favorite spots, reads, and places worth coming back to.',
           url: 'https://dayigo.fun/?tab=paspor'
         };
       }
       return {
         badge: 'DAYIGO! • DAILY ZINE',
-        hook: 'MOOD HARI INI',
-        title: 'Nongkrong Cerdas, Anti Wacana',
-        sub: 'Lagu asik, kabar seru, dan spot kece buat nemenin hari lo — update tiap pagi tanpa basa-basi.',
+        hook: "TODAY'S EDIT",
+        title: 'Good Finds, Slow Stories',
+        sub: 'Music, city notes, and thoughtful spots — updated gently every morning.',
         url: 'https://dayigo.fun/?tab=spill'
       };
     }
@@ -25427,7 +25736,7 @@ function startJourneyClock() {
       ctx.fillText('DAYIGO!  •  DAILY ZINE  •  ' + (window._dgIssueCode || 'LIVE'), 84, 152);
       ctx.fillStyle = '#D8FF3E';
       ctx.font = '900 24px ui-monospace, monospace';
-      ctx.fillText('9:16 STORY', 852, 152);
+      ctx.fillText("TODAY'S EDIT", 812, 152);
 
       // Main Cream Poster Card + Bold Offset Shadow
       const cx = 72, cy = 200, cw = 936, ch = 1490;
@@ -25492,7 +25801,7 @@ function startJourneyClock() {
       ctx.fillRect(cx + 52, cy + 190, cw - 104, 5);
 
       // LAYER 1: HOOK (loud rotated sticker)
-      const hookStr = String(info.hook || 'YANG WAJIB LO TAU HARI INI').toUpperCase().slice(0, 34);
+      const hookStr = String(info.hook || "TODAY'S EDIT").toUpperCase().slice(0, 34);
       ctx.font = '900 30px system-ui, -apple-system, sans-serif';
       const hookW = Math.min(cw - 140, Math.max(300, ctx.measureText(hookStr).width + 64));
       ctx.fillStyle = '#080C1C';
@@ -25536,7 +25845,7 @@ function startJourneyClock() {
       const narasiLines = Math.max(2, Math.floor((narBoxH - 56) / 50));
       drawWrapped(
         ctx,
-        String(info.sub || 'Baca cerita lengkap dan rekomendasi pilihannya di DayiGO!.').trim(),
+        String(info.sub || 'Full story, context, and curated details inside DayiGO!.').trim(),
         cx + 90,
         narBoxY + 66,
         cw - 178,
@@ -25551,10 +25860,10 @@ function startJourneyClock() {
 
       ctx.fillStyle = '#080C1C';
       ctx.font = '900 34px system-ui, -apple-system, sans-serif';
-      ctx.fillText('Baca full & ikut nongkrong!', cx + 52, footY + 72);
+      ctx.fillText('Read the full story.', cx + 52, footY + 72);
       ctx.fillStyle = '#FF3D8A';
       ctx.font = '800 26px system-ui, -apple-system, sans-serif';
-      ctx.fillText('Scan QR di kanan → langsung kebuka', cx + 52, footY + 114);
+      ctx.fillText('Scan to open on DayiGO!', cx + 52, footY + 114);
       const _storyQrUrl = (typeof window.dgBuildShareUrl === 'function')
         ? window.dgBuildShareUrl(info)
         : 'https://dayigo.fun/';
@@ -25573,7 +25882,7 @@ function startJourneyClock() {
       ctx.fillStyle = 'rgba(250,245,232,0.72)';
       ctx.font = '700 24px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('dayigo.fun  •  Post ke IG Story lo', 540, 1790);
+      ctx.fillText('dayigo.fun  •  Daily Picks, No Fluff', 540, 1790);
       ctx.textAlign = 'left';
     }
 
@@ -25625,6 +25934,90 @@ function startJourneyClock() {
     document.getElementById('dgShareCardModal')?.addEventListener('click', function(ev) {
       if (ev.target === this) this.classList.remove('is-open');
     });
+  })();
+  </script>
+
+
+  <script id="dg-v267-ecosystem-bridge">
+  (function() {
+    function detectSpotArea(text) {
+      const t = String(text || '').toLowerCase();
+      if (t.includes('kemang')) return 'Kemang';
+      if (t.includes('blok m') || t.includes('melawai')) return 'Blok M';
+      if (t.includes('senopati')) return 'Senopati';
+      if (t.includes('menteng') || t.includes('cikini')) return 'Menteng';
+      if (t.includes('tebet')) return 'Tebet';
+      if (t.includes('bogor') || t.includes('kebun raya')) return 'Bogor';
+      if (t.includes('bsd') || t.includes('bintaro') || t.includes('tangsel')) return 'BSD';
+      if (t.includes('bandung')) return 'Bandung';
+      if (t.includes('bundaran hi') || t.includes('jakpus') || t.includes('jakarta pusat')) return 'Jakarta Pusat';
+      if (t.includes('vinyl') || t.includes('kaset') || t.includes('kopi') || t.includes('dengar')) return 'Kopi';
+      if (t.includes('seni') || t.includes('galeri') || t.includes('museum') || t.includes('pameran')) return 'Galeri';
+      return '';
+    }
+
+    function closeAndSwitch(tabName, query) {
+      if (typeof window.dgCloseArticle === 'function') window.dgCloseArticle();
+      setTimeout(function() {
+        if (typeof window.switchTab === 'function') window.switchTab(tabName);
+        if (tabName === 'radar' && query) {
+          const inp = document.getElementById('radarSearch');
+          if (inp) {
+            inp.value = query;
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 60);
+    }
+
+    function updateBridgeContext() {
+      const title = (document.getElementById('dgReaderTitle')?.textContent || '').trim();
+      const kicker = (document.getElementById('dgReaderKicker')?.textContent || '').trim();
+      const hint = detectSpotArea(title + ' ' + kicker);
+      const lbl = document.getElementById('dgEcoFindsLabel');
+      const hEl = document.getElementById('dgEcoFindsHint');
+      const fBtn = document.getElementById('dgEcoFindsBtn');
+      if (lbl) lbl.textContent = hint ? ('Around ' + hint) : 'Good Finds';
+      if (hEl) hEl.textContent = hint ? ('Curated spots in ' + hint) : 'Quiet spots worth a visit';
+      if (fBtn) fBtn.setAttribute('data-eco-query', hint || '');
+    }
+
+    function bindBridge() {
+      const aBtn = document.getElementById('dgEcoAudioBtn');
+      const fBtn = document.getElementById('dgEcoFindsBtn');
+      const sBtn = document.getElementById('dgEcoSpinBtn');
+      const stBtn = document.getElementById('dgEcoStoryBtn');
+      if (aBtn && !aBtn.dataset.bound) {
+        aBtn.dataset.bound = '1';
+        aBtn.addEventListener('click', function() { closeAndSwitch('audio'); });
+      }
+      if (fBtn && !fBtn.dataset.bound) {
+        fBtn.dataset.bound = '1';
+        fBtn.addEventListener('click', function() { closeAndSwitch('radar', fBtn.getAttribute('data-eco-query') || ''); });
+      }
+      if (sBtn && !sBtn.dataset.bound) {
+        sBtn.dataset.bound = '1';
+        sBtn.addEventListener('click', function() { closeAndSwitch('kocok'); });
+      }
+      if (stBtn && !stBtn.dataset.bound) {
+        stBtn.dataset.bound = '1';
+        stBtn.addEventListener('click', function() {
+          if (typeof window.dgDownloadQuoteCard === 'function') window.dgDownloadQuoteCard();
+          else if (typeof window.dgOpenShareCard === 'function') window.dgOpenShareCard();
+        });
+      }
+      const titleEl = document.getElementById('dgReaderTitle');
+      if (titleEl && typeof MutationObserver === 'function' && !titleEl.dataset.ecoObs) {
+        titleEl.dataset.ecoObs = '1';
+        const obs = new MutationObserver(updateBridgeContext);
+        obs.observe(titleEl, { childList: true, characterData: true, subtree: true });
+      }
+      updateBridgeContext();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindBridge);
+    else bindBridge();
   })();
   </script>
 
