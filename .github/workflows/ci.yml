@@ -1,0 +1,81 @@
+name: DayiGO! CI Quality Gate
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+concurrency:
+  group: dayigo-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Syntax, JSON & Editorial Guardrails
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check sw.js syntax
+        run: node --check sw.js
+
+      - name: Validate manifest.json
+        run: |
+          node -e "
+            const m = JSON.parse(require('fs').readFileSync('manifest.json','utf8'));
+            if (m.display !== 'standalone') throw new Error('manifest.json display must be standalone');
+            console.log('manifest.json OK:', m.name, m.display);
+          "
+
+      - name: Check all inline scripts and guardrails in index.html
+        run: |
+          node - << 'EOF'
+          const fs = require('fs');
+          const { execFileSync } = require('child_process');
+          const html = fs.readFileSync('index.html', 'utf8');
+
+          const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
+          let errs = 0;
+          scripts.forEach((m, i) => {
+            const code = m[1];
+            if (!code.trim()) return;
+            const tmp = `/tmp/dg_ci_${i}.js`;
+            fs.writeFileSync(tmp, code, 'utf8');
+            try {
+              execFileSync('node', ['--check', tmp], { stdio: 'pipe' });
+            } catch (e) {
+              errs++;
+              console.error(`Inline script #${i} SYNTAX ERROR:`, e.stderr.toString());
+            }
+          });
+          if (errs > 0) process.exit(1);
+
+          if (/netlify/i.test(html)) {
+            throw new Error('Forbidden Netlify reference found in index.html');
+          }
+          if (/go\.dayigo\.workers\.dev/i.test(html)) {
+            throw new Error('Legacy go.dayigo.workers.dev URL found in index.html — use dayigo.fun');
+          }
+          if (/class="dg-reader-sub"/i.test(html)) {
+            throw new Error('Forbidden internal divider heading (.dg-reader-sub) found in index.html');
+          }
+          console.log(`CI PASS: ${scripts.length} inline scripts checked, 0 errors, 0 policy violations.`);
+          EOF
+
+      - name: Check required public files exist
+        run: |
+          test -f index.html
+          test -f sw.js
+          test -f manifest.json
+          test -f wrangler.jsonc
+          echo "All required files present."
