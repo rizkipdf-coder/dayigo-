@@ -1,4 +1,4 @@
-name: DayiGO! Auto-Sync Sheet Snapshot & QA
+name: DayiGO! Auto-Sync Sheet Snapshot, Quality Gate & QA
 
 on:
   schedule:
@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   sync_and_qa:
-    name: Sync Google Sheet JSON + QA
+    name: Sync Google Sheet JSON + Quality Gate + QA
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -52,12 +52,15 @@ jobs:
           fi
           echo "index.html size: $(wc -c < index.html) bytes"
 
-      - name: Fetch live snapshot from Google Apps Script (Code.gs)
+      - name: Fetch live snapshot & run Quality Gate
+        id: sync_gate
         env:
           DAYIGO_API_URL: ${{ secrets.DAYIGO_API_URL }}
         run: |
           if [ -z "$DAYIGO_API_URL" ]; then
             echo "::notice::Secret DAYIGO_API_URL belum diisi. Lewati fetch JSON (QA tetap jalan)."
+            echo "status=SKIPPED" >> "$GITHUB_OUTPUT"
+            echo "summary=Secret DAYIGO_API_URL belum diisi" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -66,15 +69,19 @@ jobs:
           const fs = require('fs');
           const url = process.env.DAYIGO_API_URL.trim();
 
+          function appendOut(key, val) {
+            if (process.env.GITHUB_OUTPUT) {
+              fs.appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${String(val).replace(/\n/g, ' ')}\n`);
+            }
+          }
+
           async function run() {
             const sep = url.includes('?') ? '&' : '?';
             const res = await fetch(url + sep + 't=' + Date.now(), {
               redirect: 'follow',
-              headers: { 'User-Agent': 'DayiGO-GitHub-Sync/1.0' }
+              headers: { 'User-Agent': 'DayiGO-GitHub-Sync/2.0' }
             });
-            if (!res.ok) {
-              throw new Error('HTTP ' + res.status + ' dari endpoint Apps Script');
-            }
+            if (!res.ok) throw new Error('HTTP ' + res.status + ' dari endpoint Apps Script');
             const text = await res.text();
             if (!text.trim().startsWith('{')) {
               throw new Error('Respons bukan JSON (kemungkinan halaman login/error Apps Script)');
@@ -83,12 +90,48 @@ jobs:
             if (data.ok === false) {
               throw new Error('API mengembalikan ok:false — ' + (data.error || 'unknown error'));
             }
+
+            // === QUALITY GATE (tahan publish kalau data cacat/kosong!) ===
+            const spots = Array.isArray(data.spots) ? data.spots : (Array.isArray(data.masterSpots) ? data.masterSpots : null);
+            const spills = Array.isArray(data.spill) ? data.spill : (Array.isArray(data.dailySpill) ? data.dailySpill : null);
+            const checks = [];
+
+            if (spots !== null) {
+              if (spots.length === 0) throw new Error('QUALITY GATE BLOCK: daftar spot kosong (0 item)');
+              const seenSpot = new Set();
+              let dupSpot = 0;
+              for (const s of spots) {
+                const id = String(s.Spot_ID || s.id || s.name || '').trim().toLowerCase();
+                if (!id) continue;
+                if (seenSpot.has(id)) dupSpot++;
+                seenSpot.add(id);
+              }
+              if (dupSpot > 0) console.log(`::warning::${dupSpot} duplikat Spot_ID terdeteksi`);
+              checks.push(`${spots.length} spot`);
+            }
+
+            if (spills !== null) {
+              if (spills.length === 0) throw new Error('QUALITY GATE BLOCK: daftar spill kosong (0 item)');
+              checks.push(`${spills.length} spill`);
+            }
+
+            // Tolak payload yang terlalu kecil (indikasi respons gagal/terpotong)
+            const byteLen = Buffer.byteLength(text, 'utf8');
+            if (byteLen < 120) {
+              throw new Error(`QUALITY GATE BLOCK: payload terlalu kecil (${byteLen} bytes)`);
+            }
+
             fs.writeFileSync('data/dayigo-live.json.tmp', JSON.stringify(data, null, 2) + '\n', 'utf8');
-            console.log('Snapshot valid:', Object.keys(data).join(', '));
+            const summary = checks.length ? checks.join(', ') : `keys: ${Object.keys(data).slice(0, 6).join(', ')}`;
+            console.log('QUALITY GATE PASSED:', summary, `(${byteLen} bytes)`);
+            appendOut('status', 'OK');
+            appendOut('summary', summary);
           }
 
           run().catch((err) => {
-            console.error('Sync gagal:', err.message);
+            console.error('Sync / Quality Gate gagal:', err.message);
+            appendOut('status', 'FAIL');
+            appendOut('summary', err.message);
             process.exit(1);
           });
           EOF
@@ -109,7 +152,25 @@ jobs:
           if git diff --cached --quiet; then
             echo "Data snapshot sama persis — tidak perlu commit baru."
           else
-            git commit -m "chore(sync): auto-update data/dayigo-live.json"
+            git commit -m "chore(sync): auto-update data/dayigo-live.json (QC passed)"
             git push
             echo "Snapshot baru berhasil di-push -> Cloudflare otomatis deploy!"
           fi
+
+      - name: Kirim notifikasi Telegram (opsional — aktif jika secret diisi)
+        if: always()
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SYNC_STATUS: ${{ steps.sync_gate.outputs.status || job.status }}
+          SYNC_SUMMARY: ${{ steps.sync_gate.outputs.summary || 'Cek tab Actions GitHub' }}
+        run: |
+          if [ -z "$TG_TOKEN" ] || [ -z "$TG_CHAT_ID" ]; then
+            echo "Notifikasi Telegram dilewati (secret TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID belum diset)."
+            exit 0
+          fi
+          MSG="DayiGO! Auto-Sync Status: ${SYNC_STATUS} — ${SYNC_SUMMARY}"
+          curl -sS -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            -d "chat_id=${TG_CHAT_ID}" \
+            --data-urlencode "text=${MSG}" > /dev/null
+          echo "Notifikasi Telegram terkirim."
