@@ -8117,6 +8117,183 @@
   };
 })();
 </script>
+<script id="dg-v248-hype-engine">
+(function() {
+  function wibDateKey(dateObj) {
+    const d = dateObj || new Date();
+    const wib = new Date(d.getTime() + 7 * 3600000);
+    return wib.toISOString().slice(0, 10);
+  }
+  function hashSeed(str) {
+    let h = 2166136261;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) / 4294967295;
+  }
+  function parseDaysAgo(raw, nowMs) {
+    const s = String(raw || '').trim().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return 30;
+    const t = Date.parse(s + 'T00:00:00+07:00');
+    if (isNaN(t)) return 30;
+    return Math.max(0, Math.floor((nowMs - t) / 86400000));
+  }
+  window.dgRankHype = function(items, opts) {
+    const o = opts || {};
+    const limit = typeof o.limit === 'number' ? o.limit : 6;
+    const applyCap = o.applyCap !== false;
+    const dateKey = o.dateKey || wibDateKey();
+    const nowMs = Date.parse(dateKey + 'T12:00:00+07:00') || Date.now();
+    const bannedRe = /(ramai\s*&\s*festival|big\s*bang\s*festival|live\s*music|berisik|terlalu\s*penuh|asap\s*rokok|\bbabi\b|\budang\b|\bmirin\b|\bmala\b)/i;
+    const genericRe = /^(rute\s+board\s*games|sesi\s+padel|escape\s+pagi|bowling\s+santai)/i;
+    const coreRe = /(tebet|menteng|cikini|kuningan|scbd|sudirman|senayan|pakubuwono|kemang)/i;
+    const vibePosRe = /(adem|intimate|sunyi|tenang|kalem|teduh|hidden\s*gem|taman|galeri|buku|pastry|burger|japanese|kopi\s*susu|mont\s*blanc|dirty\s*latte)/i;
+    const organicRe = /(hidden\s*gem|organik|organic|pop\s*up|pameran|independen|kurasi|baru)/i;
+    const ipEventRe = /(jazz\s+di\s+kebun|sunset\s+di\s+kebun|sunset\s+di\s+pantai)/i;
+
+    const eligible = (Array.isArray(items) ? items : []).filter(function(h) {
+      if (!h) return false;
+      const name = String(h.Nama_Event_Spot || '').trim();
+      const hay = [name, h.Vibe, h.Kenapa_Hype, h.Kategori, h.Area_Zona, h.Catatan_Tambahan].join(' ');
+      if (bannedRe.test(hay)) return false;
+      if (genericRe.test(name)) return false;
+      return true;
+    });
+
+    const scored = eligible.map(function(h) {
+      const name = String(h.Nama_Event_Spot || '');
+      const area = String(h.Area_Zona || '');
+      const hay = [name, h.Vibe, h.Kenapa_Hype, h.Kategori, area].join(' ');
+      let s = 0;
+      if (coreRe.test(hay)) s += 25;
+      else if (/jakarta\s*(selatan|pusat)/i.test(area)) s += 16;
+      else s += 7;
+
+      const vMatches = (hay.match(new RegExp(vibePosRe.source, 'gi')) || []).length;
+      s += Math.min(25, vMatches * 8);
+
+      const daysAgo = parseDaysAgo(h.Updated_At || h.Tanggal_Event, nowMs);
+      if (daysAgo <= 3) s += 25;
+      else if (daysAgo <= 7) s += 20;
+      else if (daysAgo <= 14) s += 14;
+      else if (daysAgo <= 30) s += 8;
+      else s += 3;
+
+      if (organicRe.test(hay)) s += 15;
+      if (ipEventRe.test(hay)) s += 10;
+
+      // Subtle deterministic daily tie-break (0..8 pts) so lineup rotates freshly every WIB morning
+      const dailyJitter = hashSeed(dateKey + '::' + String(h.Hype_ID || name)) * 8;
+      return { item: h, rel: s + dailyJitter, cat: String(h.Kategori || '').toLowerCase(), area: area.toLowerCase() };
+    });
+
+    // MMR Diversity Reranker (lambda = 0.7)
+    const lambda = 0.7;
+    const pool = scored.slice().sort(function(a, b) { return b.rel - a.rel; });
+    const selected = [];
+    const targetLen = applyCap ? Math.min(limit, pool.length) : pool.length;
+    while (pool.length && selected.length < targetLen) {
+      let bestIdx = 0;
+      let bestScore = -1e9;
+      for (let i = 0; i < pool.length; i++) {
+        const c = pool[i];
+        let maxSim = 0;
+        for (let j = 0; j < selected.length; j++) {
+          const p = selected[j];
+          let sim = 0;
+          if (c.cat && c.cat === p.cat) sim += 0.65;
+          if (c.area && c.area === p.area) sim += 0.35;
+          if (sim > maxSim) maxSim = sim;
+        }
+        const mmr = lambda * (c.rel / 108) - (1 - lambda) * maxSim;
+        if (mmr > bestScore) { bestScore = mmr; bestIdx = i; }
+      }
+      selected.push(pool.splice(bestIdx, 1)[0]);
+    }
+    return selected.map(function(x) { return x.item; });
+  };
+})();
+</script>
+<style id="dg-v249-sideb-pillars-css">
+  .dg-sb-pillar-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 8px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(8, 12, 28, 0.06);
+    border: 1.5px solid rgba(8, 12, 28, 0.14);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .dg-sb-pillar-btn {
+    flex: 1 1 0;
+    min-width: fit-content;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1.5px solid transparent;
+    background: transparent;
+    color: #080C1C;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+  .dg-sb-pillar-btn.is-active {
+    background: #080C1C;
+    color: #FAF5E8;
+    border-color: #080C1C;
+  }
+  #tab-audio[data-sb-pillar="stories"] .dg-sb-dock-btn[data-sb-zone="deck"],
+  #tab-audio[data-sb-pillar="stories"] .dg-sb-dock-btn[data-sb-zone="putaran"],
+  #tab-audio[data-sb-pillar="stories"] .dg-sb-dock-btn[data-sb-zone="rak"] {
+    display: none;
+  }
+  #tab-audio[data-sb-pillar="listen"] .dg-sb-dock-btn[data-sb-zone="utama"],
+  #tab-audio[data-sb-pillar="listen"] .dg-sb-dock-btn[data-sb-zone="arsip"],
+  #tab-audio[data-sb-pillar="listen"] .dg-sb-dock-btn[data-sb-zone="kamus"] {
+    display: none;
+  }
+</style>
+<script id="dg-v249-sideb-pillars-js">
+(function() {
+  window.dgSetSideBPillar = function(pillar, switchZone) {
+    const mode = (pillar === 'stories' || pillar === 'listen') ? pillar : 'all';
+    const root = document.getElementById('tab-audio');
+    if (root) root.setAttribute('data-sb-pillar', mode);
+    document.querySelectorAll('.dg-sb-pillar-btn').forEach(function(btn) {
+      const active = btn.getAttribute('data-sb-pillar') === mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    const badge = document.getElementById('dgSideBZoneBadge');
+    if (badge) {
+      if (mode === 'stories') badge.textContent = 'EXPLORE • SIDE B STORIES';
+      else if (mode === 'listen') badge.textContent = 'LISTEN • LISTENING ROOM';
+      else badge.textContent = 'SIDE B • STORIES & LISTENING ROOM';
+    }
+    try { localStorage.setItem('dg_sideb_pillar_v1', mode); } catch (_) {}
+    if (switchZone && typeof window.dgSelectSideBZone === 'function') {
+      const curZone = root ? root.getAttribute('data-sb-zone') : 'utama';
+      if (mode === 'stories' && ['deck', 'putaran', 'rak'].includes(curZone)) {
+        window.dgSelectSideBZone('utama', false);
+      } else if (mode === 'listen' && ['utama', 'arsip', 'kamus'].includes(curZone)) {
+        window.dgSelectSideBZone('deck', false);
+      }
+    }
+  };
+  document.addEventListener('DOMContentLoaded', function() {
+    let saved = 'all';
+    try { saved = localStorage.getItem('dg_sideb_pillar_v1') || 'all'; } catch (_) {}
+    window.dgSetSideBPillar(saved, false);
+  });
+})();
+</script>
 </head>
 <body class="zine-bg min-h-[100dvh] flex flex-col items-center">
 <div class="dg-v218-marquee" aria-hidden="true">
@@ -8650,7 +8827,12 @@
         </div>
 
         <!-- v227: Dock 6 Zona Side B -->
-        <nav class="dg-sb-dock" id="dgSideBDock" aria-label="Navigasi 6 zona Side B">
+        <div class="dg-sb-pillar-bar" id="dgSideBPillarBar" role="group" aria-label="Pilih pilar Side B">
+  <button type="button" class="dg-sb-pillar-btn is-active" data-sb-pillar="all" aria-pressed="true" onclick="window.dgSetSideBPillar('all', false)">Semua</button>
+  <button type="button" class="dg-sb-pillar-btn" data-sb-pillar="stories" aria-pressed="false" onclick="window.dgSetSideBPillar('stories', true)">Side B Stories</button>
+  <button type="button" class="dg-sb-pillar-btn" data-sb-pillar="listen" aria-pressed="false" onclick="window.dgSetSideBPillar('listen', true)">Listening Room</button>
+</div>
+<nav class="dg-sb-dock" id="dgSideBDock" aria-label="Navigasi 6 zona Side B">
           <button type="button" class="dg-sb-dock-btn is-active" data-sb-zone="utama" onclick="window.dgSelectSideBZone('utama', true)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             <span>Cover</span>
@@ -9259,7 +9441,7 @@
           <img id="footerMascotImg" src="" alt="" class="hidden" aria-hidden="true"  loading="lazy" decoding="async" />
           <div class="flex items-center gap-2">
             <span class="dg-syne font-extrabold text-2xl text-[#F5F2EB]">DayiGO!</span>
-            <span class="dg-tag-lime" id="dgFooterVerBadge">v247</span>
+            <span class="dg-tag-lime" id="dgFooterVerBadge">v249</span>
           </div>
           <p class="dg-mono text-[10px] uppercase tracking-wider opacity-60 mt-1">Independent Daily Culture · Jakarta</p>
         </div>
@@ -9916,7 +10098,7 @@
     const SWR_CONFIG = Object.freeze({
       STATE_KEY: 'dayigo_state_v1',
       CACHE_KEY: 'dayigo_swr_cache',
-      CACHE_VERSION: 'v247', // Bump ke 'v2' jika struktur kolom Google Sheets berubah
+      CACHE_VERSION: 'v249', // Bump ke 'v2' jika struktur kolom Google Sheets berubah
       TIMEOUT_MS: 10000    // 10 detik AbortController timeout (antisipasi cold-start GAS)
     });
 
@@ -12939,12 +13121,15 @@ function startJourneyClock() {
 
       const bfRadar = state.budgetFilter || 'all';
       const rfRadar = state.radarFilter || 'all';
-      const filteredHype = state.hype.filter(h => {
+      const rawFilteredHype = state.hype.filter(h => {
         const hayH = ((h.Nama_Event_Spot || '') + ' ' + (h.Area_Zona || '') + ' ' + (h.Kategori || '') + ' ' + (h.Kenapa_Hype || '') + ' ' + (h.Sumber_Tren || '')).toLowerCase();
         if (q && !hayH.includes(q)) return false;
         if (bfRadar !== 'all' && !matchesBudgetTier(h.Estimasi_Budget, bfRadar)) return false;
         return matchesCategoryFilter({ ...h, _isHype: true, _name: h.Nama_Event_Spot, Catatan_Tambahan: h.Kenapa_Hype }, rfRadar);
       });
+      const filteredHype = (typeof window.dgRankHype === 'function')
+        ? window.dgRankHype(rawFilteredHype, { limit: 6, applyCap: (!q && rfRadar === 'all' && bfRadar === 'all') })
+        : rawFilteredHype;
       hypeList.innerHTML = filteredHype.map((h, i) => {
         const isWish = h.Status === 'Wishlist';
         return `
@@ -23052,7 +23237,7 @@ function startJourneyClock() {
   <footer id="dgLockedFooter" role="contentinfo" aria-label="Footer DayiGO!">
     <button type="button" class="dg-lf-brand" onclick="if(typeof switchTab==='function') switchTab('frontpage'); window.scrollTo({top:0,behavior:'smooth'});" aria-label="Beranda DayiGO!">
       <span class="dg-lf-word">DayiGO!</span>
-      <span class="dg-lf-ver">v247</span>
+      <span class="dg-lf-ver">v249</span>
       <span class="dg-lf-tag">Independent Daily Culture</span>
     </button>
     <div class="dg-lf-right">
