@@ -8360,7 +8360,7 @@
           <button id="btnLowbat" type="button" class="dg-v201-btn" title="Mode Santai">
             <i class="ph-bold ph-battery-low text-xs"></i><span class="hidden sm:inline">Calm</span>
           </button>
-          <button id="btnSettings" type="button" aria-label="Mode Kurator & Sync" class="dg-v201-btn dg-v201-btn-dark">
+          <button id="btnSettings" type="button" aria-label="Mode Kurator & Sync" class="dg-v201-btn dg-v201-btn-dark" style="display:none !important;" aria-hidden="true" tabindex="-1">
             <i class="ph-bold ph-sliders-horizontal text-xs"></i><span>Kurator</span>
           </button>
         </div>
@@ -10114,7 +10114,7 @@
     const SWR_CONFIG = Object.freeze({
       STATE_KEY: 'dayigo_state_v1',
       CACHE_KEY: 'dayigo_swr_cache',
-      CACHE_VERSION: 'v258', // Bump ke 'v2' jika struktur kolom Google Sheets berubah
+      CACHE_VERSION: 'v259', // Bump ke 'v2' jika struktur kolom Google Sheets berubah
       TIMEOUT_MS: 10000    // 10 detik AbortController timeout (antisipasi cold-start GAS)
     });
 
@@ -17082,6 +17082,14 @@ function startJourneyClock() {
       window.checkIncomingArticleDeepLink = function() {
         try {
           const params = new URLSearchParams(window.location.search);
+          const pathClean = String(window.location.pathname || '').replace(/\/+$/, '').toLowerCase();
+          if (pathClean === '/kurator' || params.get('kurator') === '1' || window.location.hash === '#kurator') {
+            setTimeout(function() {
+              const b = document.getElementById('btnSettings');
+              if (b) b.click();
+            }, 260);
+            return;
+          }
           const artKey = (params.get('article') || '').trim();
           const spillParam = params.get('spill');
           const tabParam = (params.get('tab') || '').trim().toLowerCase();
@@ -17474,6 +17482,7 @@ function startJourneyClock() {
           const cleanSub = String(subPath || '').replace(/^\/+|\/+$/g, '');
           const fullSlug = cleanSub ? (rootSlug + '/' + cleanSub) : rootSlug;
           if (isHttpOrigin) {
+            if (String(location.pathname || '').replace(/\/+$/, '').toLowerCase() === '/kurator' && fullSlug === 'home') return;
             const nextPath = (fullSlug === 'home') ? '/' : ('/' + fullSlug);
             if (location.pathname !== nextPath || location.hash) {
               const fn = usePush && history.pushState ? 'pushState' : 'replaceState';
