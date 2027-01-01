@@ -58,6 +58,28 @@ jobs:
           if [ -d data ]; then cp -r data dist/; fi
           ls -lh dist/
 
+      - name: Auto-stamp sw.js cache version (keep dynamic network-first intact)
+        run: |
+          if [ -f dist/sw.js ]; then
+            SHORT_SHA="${GITHUB_SHA::7}"
+            node -e "
+              const fs = require('fs');
+              const p = 'dist/sw.js';
+              const src = fs.readFileSync(p, 'utf8');
+              const stamped = src.replace(
+                /const\s+CACHE_NAME\s*=\s*['\"][^'\"]+['\"]\s*;/,
+                \"const CACHE_NAME = 'dayigo-shell-${SHORT_SHA}';\"
+              );
+              if (stamped === src) {
+                console.warn('Warning: CACHE_NAME pattern not found in dist/sw.js');
+              } else {
+                fs.writeFileSync(p, stamped, 'utf8');
+                console.log('Stamped dist/sw.js -> dayigo-shell-${SHORT_SHA}');
+              }
+            "
+            node --check dist/sw.js
+          fi
+
       - name: Deploy Worker via Wrangler
         uses: cloudflare/wrangler-action@v3
         with:
