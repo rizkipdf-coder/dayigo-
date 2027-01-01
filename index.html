@@ -10098,7 +10098,7 @@
     const SWR_CONFIG = Object.freeze({
       STATE_KEY: 'dayigo_state_v1',
       CACHE_KEY: 'dayigo_swr_cache',
-      CACHE_VERSION: 'v251', // Bump ke 'v2' jika struktur kolom Google Sheets berubah
+      CACHE_VERSION: 'v255', // Bump ke 'v2' jika struktur kolom Google Sheets berubah
       TIMEOUT_MS: 10000    // 10 detik AbortController timeout (antisipasi cold-start GAS)
     });
 
@@ -15270,6 +15270,7 @@ function startJourneyClock() {
       renderDayiGreeting();
       syncLiveZodiac365FromSheet();
       checkIncomingSpotDeepLink();
+      if (typeof window.checkIncomingArticleDeepLink === 'function') window.checkIncomingArticleDeepLink();
       if (state.lastPick) {
         renderResult();
         showToast('Lanjut ke rencana aktif: ' + state.lastPick.first._name);
@@ -16736,6 +16737,362 @@ function startJourneyClock() {
         showToast('Story Card PNG tersimpan!');
       }, 'image/png');
     };
+
+
+    // === DayiGO! v255 Pure-JS Offline Dynamic QR Engine (ISO/IEC 18004, Byte Mode, ECC-M, V1-V4) ===
+    (function() {
+      const QR_BASE_URL = 'https://dayigo.fun/';
+      const QR_VERSIONS = [
+        null,
+        { size: 21, dataCw: 16, ecCw: 10, maxBytes: 14, align: [] },
+        { size: 25, dataCw: 28, ecCw: 16, maxBytes: 26, align: [6, 18] },
+        { size: 29, dataCw: 44, ecCw: 26, maxBytes: 42, align: [6, 22] },
+        { size: 33, dataCw: 64, ecCw: 36, maxBytes: 62, align: [6, 26] }
+      ];
+      const GF_EXP = new Uint8Array(512);
+      const GF_LOG = new Uint8Array(256);
+      (function initGF() {
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          GF_EXP[i] = x;
+          GF_LOG[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+      })();
+      function gfMul(a, b) {
+        return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+      }
+      function rsGenPoly(ecLen) {
+        let poly = [1];
+        for (let i = 0; i < ecLen; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], GF_EXP[i]);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+      function rsEncode(data, ecLen) {
+        const gen = rsGenPoly(ecLen);
+        const res = new Uint8Array(ecLen);
+        for (let i = 0; i < data.length; i++) {
+          const factor = data[i] ^ res[0];
+          for (let j = 0; j < ecLen - 1; j++) res[j] = res[j + 1] ^ gfMul(gen[j + 1], factor);
+          res[ecLen - 1] = gfMul(gen[ecLen], factor);
+        }
+        return res;
+      }
+      function utf8Bytes(str) {
+        const out = [];
+        const s = String(str || '');
+        for (let i = 0; i < s.length; i++) {
+          let c = s.charCodeAt(i);
+          if (c < 0x80) out.push(c);
+          else if (c < 0x800) { out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f)); }
+          else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
+            const c2 = s.charCodeAt(++i);
+            const cp = 0x10000 + (((c & 0x3ff) << 10) | (c2 & 0x3ff));
+            out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+          } else {
+            out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+          }
+        }
+        return out;
+      }
+      function formatBits(mask) {
+        // ECC Level M = 00
+        const data = (0b00 << 3) | (mask & 7);
+        let d = data << 10;
+        const g = 0x537;
+        for (let i = 14; i >= 10; i--) {
+          if ((d >> i) & 1) d ^= g << (i - 10);
+        }
+        return ((data << 10) | d) ^ 0x5412;
+      }
+      function makeMatrix(text) {
+        let bytes = utf8Bytes(text);
+        let ver = 0;
+        for (let v = 1; v <= 4; v++) {
+          if (bytes.length <= QR_VERSIONS[v].maxBytes) { ver = v; break; }
+        }
+        if (!ver) { bytes = utf8Bytes(QR_BASE_URL); ver = 2; }
+        const spec = QR_VERSIONS[ver];
+        const bits = [];
+        function pushBits(val, len) {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        }
+        pushBits(0b0100, 4); // Byte mode
+        pushBits(bytes.length, 8);
+        for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+        const maxBits = spec.dataCw * 8;
+        pushBits(0, Math.min(4, maxBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        const dataCw = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+          dataCw.push(b);
+        }
+        let padToggle = true;
+        while (dataCw.length < spec.dataCw) {
+          dataCw.push(padToggle ? 0xec : 0x11);
+          padToggle = !padToggle;
+        }
+        const ecCw = (ver === 4)
+          ? (function() {
+              const b1 = dataCw.slice(0, 32), b2 = dataCw.slice(32, 64);
+              const e1 = rsEncode(b1, 18), e2 = rsEncode(b2, 18);
+              const full = [];
+              for (let i = 0; i < 32; i++) { full.push(b1[i], b2[i]); }
+              for (let i = 0; i < 18; i++) { full.push(e1[i], e2[i]); }
+              return full;
+            })()
+          : dataCw.concat(Array.from(rsEncode(dataCw, spec.ecCw)));
+
+        const N = spec.size;
+        const base = Array.from({ length: N }, function() { return new Int8Array(N); });
+        const reserved = Array.from({ length: N }, function() { return new Uint8Array(N); });
+
+        function setMod(r, c, val, lock) {
+          if (r < 0 || c < 0 || r >= N || c >= N) return;
+          base[r][c] = val ? 1 : 0;
+          if (lock) reserved[r][c] = 1;
+        }
+        function placeFinder(r0, c0) {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = r0 + dr, c = c0 + dc;
+              if (r < 0 || c < 0 || r >= N || c >= N) continue;
+              const inBox = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6);
+              const onBorder = (dr === 0 || dr === 6 || dc === 0 || dc === 6);
+              const inCenter = (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4);
+              setMod(r, c, inBox && (onBorder || inCenter), true);
+            }
+          }
+        }
+        function placeAlign(r0, c0) {
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const on = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+              setMod(r0 + dr, c0 + dc, on, true);
+            }
+          }
+        }
+        placeFinder(0, 0);
+        placeFinder(0, N - 7);
+        placeFinder(N - 7, 0);
+        for (let i = 8; i < N - 8; i++) {
+          setMod(6, i, i % 2 === 0, true);
+          setMod(i, 6, i % 2 === 0, true);
+        }
+        if (spec.align.length >= 2) {
+          const ap = spec.align[spec.align.length - 1];
+          placeAlign(ap, ap);
+        }
+        // Dark module
+        setMod(4 * ver + 9, 8, 1, true);
+        // Reserve format info
+        for (let i = 0; i <= 8; i++) {
+          if (i !== 6) { reserved[8][i] = 1; reserved[i][8] = 1; }
+        }
+        for (let i = 0; i < 8; i++) {
+          reserved[8][N - 1 - i] = 1;
+          reserved[N - 1 - i][8] = 1;
+        }
+        // Place data bits (zigzag upward/downward right-to-left)
+        const stream = [];
+        for (let i = 0; i < ecCw.length; i++) {
+          for (let b = 7; b >= 0; b--) stream.push((ecCw[i] >> b) & 1);
+        }
+        let bitIdx = 0;
+        let up = true;
+        for (let c = N - 1; c > 0; c -= 2) {
+          if (c === 6) c--;
+          for (let step = 0; step < N; step++) {
+            const r = up ? (N - 1 - step) : step;
+            for (let dx = 0; dx < 2; dx++) {
+              const cc = c - dx;
+              if (!reserved[r][cc]) {
+                base[r][cc] = (bitIdx < stream.length) ? stream[bitIdx++] : 0;
+              }
+            }
+          }
+          up = !up;
+        }
+
+        function applyMask(mask) {
+          const m = base.map(function(row) { return new Uint8Array(row); });
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              if (reserved[r][c]) continue;
+              let flip = false;
+              if (mask === 0) flip = (r + c) % 2 === 0;
+              else if (mask === 1) flip = r % 2 === 0;
+              else if (mask === 2) flip = c % 3 === 0;
+              else if (mask === 3) flip = (r + c) % 3 === 0;
+              else if (mask === 4) flip = (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+              else if (mask === 5) flip = ((r * c) % 2 + (r * c) % 3) === 0;
+              else if (mask === 6) flip = (((r * c) % 2 + (r * c) % 3) % 2) === 0;
+              else flip = (((r + c) % 2 + (r * c) % 3) % 2) === 0;
+              if (flip) m[r][c] ^= 1;
+            }
+          }
+          const fmt = formatBits(mask);
+          const tl = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+          const br = [[N-1,8],[N-2,8],[N-3,8],[N-4,8],[N-5,8],[N-6,8],[N-7,8],[8,N-8],[8,N-7],[8,N-6],[8,N-5],[8,N-4],[8,N-3],[8,N-2],[8,N-1]];
+          for (let i = 0; i < 15; i++) {
+            const bit = (fmt >> (14 - i)) & 1;
+            m[tl[i][0]][tl[i][1]] = bit;
+            m[br[i][0]][br[i][1]] = bit;
+          }
+          return m;
+        }
+
+        function score(m) {
+          let pen = 0;
+          for (let r = 0; r < N; r++) {
+            let run = 1;
+            for (let c = 1; c < N; c++) {
+              if (m[r][c] === m[r][c - 1]) { run++; if (run === 5) pen += 3; else if (run > 5) pen++; }
+              else run = 1;
+            }
+          }
+          for (let c = 0; c < N; c++) {
+            let run = 1;
+            for (let r = 1; r < N; r++) {
+              if (m[r][c] === m[r - 1][c]) { run++; if (run === 5) pen += 3; else if (run > 5) pen++; }
+              else run = 1;
+            }
+          }
+          for (let r = 0; r < N - 1; r++) {
+            for (let c = 0; c < N - 1; c++) {
+              const v = m[r][c];
+              if (m[r][c + 1] === v && m[r + 1][c] === v && m[r + 1][c + 1] === v) pen += 3;
+            }
+          }
+          return pen;
+        }
+
+        let best = null, bestScore = 1e9;
+        for (let mask = 0; mask < 8; mask++) {
+          const cand = applyMask(mask);
+          const sc = score(cand);
+          if (sc < bestScore) { bestScore = sc; best = cand; }
+        }
+        return best;
+      }
+
+      window.dgQrMatrix = makeMatrix;
+
+      window.dgBuildShareUrl = function(hint) {
+        try {
+          if (hint && typeof hint === 'string' && hint.indexOf('https://dayigo.fun/') === 0) {
+            return utf8Bytes(hint).length <= 62 ? hint : QR_BASE_URL;
+          }
+          if (hint && typeof hint === 'object') {
+            if (hint.shareUrl && String(hint.shareUrl).indexOf('https://dayigo.fun/') === 0) {
+              return utf8Bytes(hint.shareUrl).length <= 62 ? hint.shareUrl : QR_BASE_URL;
+            }
+            if (hint.url && String(hint.url).indexOf('https://dayigo.fun/') === 0) {
+              return utf8Bytes(hint.url).length <= 62 ? hint.url : QR_BASE_URL;
+            }
+            if (typeof hint.spillIdx === 'number' && hint.spillIdx >= 0) {
+              const su = QR_BASE_URL + '?spill=' + hint.spillIdx;
+              return utf8Bytes(su).length <= 62 ? su : QR_BASE_URL;
+            }
+            if (hint.articleKey) {
+              const au = QR_BASE_URL + '?article=' + encodeURIComponent(String(hint.articleKey).trim());
+              return utf8Bytes(au).length <= 62 ? au : QR_BASE_URL;
+            }
+          }
+          const activeKey = (typeof dgCurrentArticleKey === 'string') ? dgCurrentArticleKey.trim() : '';
+          if (activeKey && activeKey !== 'custom' && activeKey !== 'card') {
+            if (activeKey.indexOf('spill-') === 0 && typeof WHATS_ON_TOPICS !== 'undefined' && Array.isArray(WHATS_ON_TOPICS)) {
+              for (let i = 0; i < WHATS_ON_TOPICS.length; i++) {
+                const tk = (typeof dgSpillKey === 'function') ? dgSpillKey(WHATS_ON_TOPICS[i]) : '';
+                if (tk === activeKey) {
+                  const su = QR_BASE_URL + '?spill=' + i;
+                  return utf8Bytes(su).length <= 62 ? su : QR_BASE_URL;
+                }
+              }
+            } else {
+              const au = QR_BASE_URL + '?article=' + encodeURIComponent(activeKey);
+              if (utf8Bytes(au).length <= 62) return au;
+            }
+          }
+        } catch (e) {}
+        return QR_BASE_URL;
+      };
+
+      window.dgRenderQrToCanvas = function(ctx, url, qrX, qrY, qrSize) {
+        const targetUrl = (url && utf8Bytes(url).length <= 62) ? String(url) : QR_BASE_URL;
+        const matrix = makeMatrix(targetUrl);
+        if (!matrix || !matrix.length) return;
+        const N = matrix.length;
+        const quiet = 2; // compact 2-module quiet zone inside padded cream frame
+        const total = N + quiet * 2;
+        const innerPad = 6;
+        const drawArea = qrSize - innerPad * 2;
+        const mod = drawArea / total;
+
+        // Offset sun-yellow Risograph shadow
+        ctx.fillStyle = '#F7B500';
+        ctx.fillRect(qrX + 8, qrY + 8, qrSize, qrSize);
+        // Bold ink border frame
+        ctx.fillStyle = '#080C1C';
+        ctx.fillRect(qrX - 4, qrY - 4, qrSize + 8, qrSize + 8);
+        // Cream background
+        ctx.fillStyle = '#FAF5E8';
+        ctx.fillRect(qrX, qrY, qrSize, qrSize);
+
+        // Ink modules (snap to pixel edges to keep crisp scan edges)
+        ctx.fillStyle = '#080C1C';
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (!matrix[r][c]) continue;
+            const px = Math.floor(qrX + innerPad + (c + quiet) * mod);
+            const py = Math.floor(qrY + innerPad + (r + quiet) * mod);
+            const px2 = Math.ceil(qrX + innerPad + (c + quiet + 1) * mod);
+            const py2 = Math.ceil(qrY + innerPad + (r + quiet + 1) * mod);
+            ctx.fillRect(px, py, Math.max(1, px2 - px), Math.max(1, py2 - py));
+          }
+        }
+      };
+
+      window.checkIncomingArticleDeepLink = function() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const artKey = (params.get('article') || '').trim();
+          const spillParam = params.get('spill');
+          if (!artKey && (spillParam === null || spillParam === '')) return;
+          let tries = 0;
+          function attemptOpen() {
+            tries++;
+            if (artKey && typeof window.dgOpenArticle === 'function') {
+              const hasBuilt = (typeof DG_ARTICLES !== 'undefined' && DG_ARTICLES && DG_ARTICLES[artKey]);
+              const isLive = artKey.indexOf('live-') === 0 || artKey.indexOf('arsip-') === 0;
+              if (hasBuilt || isLive || tries >= 8) {
+                window.dgOpenArticle(artKey);
+                return;
+              }
+            } else if (spillParam !== null && spillParam !== '' && typeof window.dgOpenSpillRaw === 'function') {
+              const idx = Number(spillParam);
+              if (Number.isInteger(idx) && idx >= 0 && typeof WHATS_ON_TOPICS !== 'undefined' && WHATS_ON_TOPICS[idx]) {
+                window.dgOpenSpillRaw(idx);
+                return;
+              }
+              if (tries >= 8) return;
+            }
+            if (tries < 10) setTimeout(attemptOpen, 260);
+          }
+          setTimeout(attemptOpen, 200);
+        } catch (e) {}
+      };
+    })();
 
     function checkIncomingSpotDeepLink() {
       try {
@@ -18394,28 +18751,15 @@ function startJourneyClock() {
           ctx.font = '900 20px monospace';
           ctx.fillText('SCAN QR TO OPEN DAYIGO! ↗', 116, footLineY + 152);
 
-          // Draw crisp offline Risograph QR Stamp (verified -> https://dayigo.fun/)
+          // Draw crisp dynamic offline Risograph QR Stamp (deep-links to active article/spill slug!)
           const qrSize = 186;
           const qrX = 964 - qrSize;
           const qrY = footLineY + 26;
-          // Offset sun-yellow Risograph shadow
-          ctx.fillStyle = '#F7B500';
-          ctx.fillRect(qrX + 8, qrY + 8, qrSize, qrSize);
-          // Bold ink border frame
-          ctx.fillStyle = '#080C1C';
-          ctx.fillRect(qrX - 4, qrY - 4, qrSize + 8, qrSize + 8);
-          ctx.fillStyle = '#FAF5E8';
-          ctx.fillRect(qrX, qrY, qrSize, qrSize);
-          const qrImg = await new Promise(function(resolve) {
-            const im = new Image();
-            im.onload = function() { resolve(im); };
-            im.onerror = function() { resolve(null); };
-            im.src = 'data:image/png;base64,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';
-          });
-          if (qrImg) {
-            ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(qrImg, qrX + 4, qrY + 4, qrSize - 8, qrSize - 8);
-            ctx.imageSmoothingEnabled = true;
+          const _qrTargetUrl = (typeof window.dgBuildShareUrl === 'function')
+            ? window.dgBuildShareUrl(dgCurrentSharePayload)
+            : 'https://dayigo.fun/';
+          if (typeof window.dgRenderQrToCanvas === 'function') {
+            window.dgRenderQrToCanvas(ctx, _qrTargetUrl, qrX, qrY, qrSize);
           }
 
           if (canvas.toBlob) {
@@ -18649,7 +18993,7 @@ function startJourneyClock() {
       window.dgOpenCustomArticle = function(a) {
         if (!a) return;
         dgCurrentArticleKey = a.readKey || a.title || 'custom';
-        dgCurrentSharePayload = { title: a.title || 'DayiGO!', quote: a.quote || '', brand: a.shareBrand || 'DAYIGO! SIDE B' };
+        dgCurrentSharePayload = { title: a.title || 'DayiGO!', quote: a.quote || '', brand: a.shareBrand || 'DAYIGO! SIDE B', shareUrl: a.shareUrl || '' };
         if (a.readKey) dgMarkRead(a.readKey);
         dgSyncSaveBtn(dgCurrentArticleKey);
         const fallbackTldr = a.tldr || '';
@@ -24143,27 +24487,18 @@ function startJourneyClock() {
       ctx.font = '800 22px ui-monospace, monospace';
       ctx.fillText('SCAN QR TO OPEN ↗', 140, 1534);
 
-      // Draw crisp offline Risograph QR Stamp (verified -> https://dayigo.fun/)
+      // Draw crisp dynamic offline Risograph QR Stamp (deep-links to active article/spill/story!)
       const qrSize = 188;
       const qrX = 920 - qrSize;
       const qrY = 1392;
-      ctx.fillStyle = '#F7B500';
-      ctx.fillRect(qrX + 8, qrY + 8, qrSize, qrSize);
-      ctx.fillStyle = '#080C1C';
-      ctx.fillRect(qrX - 4, qrY - 4, qrSize + 8, qrSize + 8);
-      ctx.fillStyle = '#FAF5E8';
-      ctx.fillRect(qrX, qrY, qrSize, qrSize);
+      const _storyQrUrl = (typeof window.dgBuildShareUrl === 'function')
+        ? window.dgBuildShareUrl(info)
+        : 'https://dayigo.fun/';
+      if (typeof window.dgRenderQrToCanvas === 'function') {
+        window.dgRenderQrToCanvas(ctx, _storyQrUrl, qrX, qrY, qrSize);
+      }
 
       modal.classList.add('is-open');
-      (function drawStoryQR() {
-        const im = new Image();
-        im.onload = function() {
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(im, qrX + 4, qrY + 4, qrSize - 8, qrSize - 8);
-          ctx.imageSmoothingEnabled = true;
-        };
-        im.src = 'data:image/png;base64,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';
-      })();
     };
 
     document.getElementById('dgShareDownloadBtn')?.addEventListener('click', function() {
