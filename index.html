@@ -10613,7 +10613,7 @@
           <img id="footerMascotImg" src="" alt="" class="hidden" aria-hidden="true"  loading="lazy" decoding="async" />
           <div class="flex items-center gap-2">
             <span class="dg-syne font-extrabold text-2xl text-[#F5F2EB]">DayiGO!</span>
-            <span class="dg-tag-lime" id="dgFooterVerBadge">v274</span>
+            <span class="dg-tag-lime" id="dgFooterVerBadge">v277</span>
           </div>
           <p class="dg-mono text-[10px] uppercase tracking-wider opacity-60 mt-1">Independent Daily Culture · Jakarta</p>
         </div>
@@ -11270,7 +11270,7 @@
     const SWR_CONFIG = Object.freeze({
       STATE_KEY: 'dayigo_state_v1',
       CACHE_KEY: 'dayigo_swr_cache',
-      CACHE_VERSION: 'v274', // Bump ke 'v2' jika struktur kolom Google Sheets berubah
+      CACHE_VERSION: 'v277', // Bump ke 'v2' jika struktur kolom Google Sheets berubah
       TIMEOUT_MS: 10000    // 10 detik AbortController timeout (antisipasi cold-start GAS)
     });
 
@@ -17631,6 +17631,54 @@ function startJourneyClock() {
       ctx.closePath();
     }
 
+    function loadSpotStoryBrandIcon() {
+      if (window._dgSpotBrandIcon && window._dgSpotBrandIcon.complete && window._dgSpotBrandIcon.naturalWidth > 0) {
+        return window._dgSpotBrandIcon;
+      }
+      if (!window._dgSpotBrandIconLoading) {
+        window._dgSpotBrandIconLoading = true;
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function() {
+          window._dgSpotBrandIcon = img;
+          renderSpotStoryCanvas();
+        };
+        img.onerror = function() {
+          const fb = new Image();
+          fb.crossOrigin = 'anonymous';
+          fb.onload = function() {
+            window._dgSpotBrandIcon = fb;
+            renderSpotStoryCanvas();
+          };
+          fb.src = './apple-touch-icon.png';
+        };
+        img.src = './dayigo-icon-512.png';
+      }
+      return null;
+    }
+
+    function getSpotStoryRemotePhoto(url) {
+      const cleanUrl = String(url || '').trim();
+      if (!cleanUrl || !/^https?:\/\//i.test(cleanUrl)) return null;
+      if (!window._storyRemotePhotoCache) window._storyRemotePhotoCache = {};
+      const entry = window._storyRemotePhotoCache[cleanUrl];
+      if (entry) {
+        return entry.status === 'ok' ? entry.img : null;
+      }
+      window._storyRemotePhotoCache[cleanUrl] = { status: 'loading', img: null };
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function() {
+        window._storyRemotePhotoCache[cleanUrl] = { status: 'ok', img: img };
+        renderSpotStoryCanvas();
+      };
+      img.onerror = function() {
+        window._storyRemotePhotoCache[cleanUrl] = { status: 'err', img: null };
+      };
+      img.src = cleanUrl;
+      return null;
+    }
+
     function renderSpotStoryCanvas() {
       const canvas = document.getElementById('storyTicketCanvas');
       if (!canvas) return;
@@ -17643,182 +17691,296 @@ function startJourneyClock() {
       canvas.width = W;
       canvas.height = H;
 
+      // Obsidian background + subtle lime halftone dots
       ctx.fillStyle = '#080C1C';
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(250, 245, 232, 0.055)';
-      for (let x = 40; x < W; x += 56) {
-        for (let y = 40; y < H; y += 56) {
+      ctx.fillStyle = 'rgba(216,255,62,0.08)';
+      for (let gx = 38; gx < W; gx += 46) {
+        for (let gy = 38; gy < H; gy += 46) {
           ctx.beginPath();
-          ctx.arc(x, y, 3, 0, Math.PI * 2);
+          ctx.arc(gx, gy, 3, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      ctx.fillStyle = '#F7B500';
-      ctx.font = '800 32px Inter, sans-serif';
-      ctx.fillText('DAYIGO!  •  WEEKEND DISPATCH', 88, 128);
-      ctx.fillStyle = 'rgba(250, 245, 232, 0.65)';
-      ctx.font = '600 24px Inter, sans-serif';
-      const todayStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
-      ctx.fillText(mode === 'visited' ? 'CAP KUNJUNGAN • ' + todayStr : 'AJAKAN MAMPIR • JABODETABEK', 88, 170);
+      // Top & Bottom Risograph color bars
+      ctx.fillStyle = '#F7B500'; ctx.fillRect(0, 0, 360, 22);
+      ctx.fillStyle = '#FF3D8A'; ctx.fillRect(360, 0, 360, 22);
+      ctx.fillStyle = '#D8FF3E'; ctx.fillRect(720, 0, 360, 22);
+      ctx.fillStyle = '#D8FF3E'; ctx.fillRect(0, 1898, 360, 22);
+      ctx.fillStyle = '#FF3D8A'; ctx.fillRect(360, 1898, 360, 22);
+      ctx.fillStyle = '#F7B500'; ctx.fillRect(720, 1898, 360, 22);
 
-      const cx = 76, cy = 230, cw = W - 152, ch = 1480;
-      ctx.fillStyle = '#060B16';
-      drawRoundRectPath(ctx, cx + 18, cy + 18, cw, ch, 44);
+      // Safe-area top bar (aligned left & right, zero collision)
+      const _todayStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+      ctx.fillStyle = '#FAF5E8';
+      ctx.font = '800 24px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(mode === 'visited' ? ('DAYIGO!  •  STAMP  •  ' + _todayStr) : 'DAYIGO!  •  CURATED FINDS', 84, 152);
+      ctx.fillStyle = '#D8FF3E';
+      ctx.font = '900 24px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText("TODAY'S EDIT", 1004, 152);
+      ctx.textAlign = 'left';
+
+      // Main Cream Poster Card + Bold Pink Offset Shadow
+      const cx = 72, cy = 200, cw = 936, ch = 1490;
+      ctx.fillStyle = '#FF3D8A';
+      drawRoundRectPath(ctx, cx + 22, cy + 22, cw, ch, 34);
       ctx.fill();
 
       ctx.fillStyle = '#FAF5E8';
-      drawRoundRectPath(ctx, cx, cy, cw, ch, 44);
+      drawRoundRectPath(ctx, cx, cy, cw, ch, 34);
       ctx.fill();
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = '#080C1C';
+      drawRoundRectPath(ctx, cx, cy, cw, ch, 34);
+      ctx.stroke();
+
+      // Brand Header inside card with real DayiGO! icon
+      const _brandIcon = loadSpotStoryBrandIcon();
+      ctx.save();
+      drawRoundRectPath(ctx, cx + 52, cy + 48, 108, 108, 26);
+      ctx.fillStyle = '#080C1C';
+      ctx.fill();
+      ctx.clip();
+      if (_brandIcon) {
+        ctx.drawImage(_brandIcon, cx + 52, cy + 48, 108, 108);
+      } else {
+        ctx.fillStyle = '#D8FF3E';
+        ctx.font = '900 44px system-ui, sans-serif';
+        ctx.fillText('D!', cx + 82, cy + 118);
+      }
+      ctx.restore();
+      ctx.strokeStyle = '#080C1C';
       ctx.lineWidth = 6;
-      ctx.strokeStyle = '#060B16';
+      drawRoundRectPath(ctx, cx + 52, cy + 48, 108, 108, 26);
       ctx.stroke();
-
-      const ribbonBg = mode === 'visited' ? '#5C9E31' : '#F05A24';
-      const ribbonTxt = mode === 'visited' ? 'UDAH MAMPIR' : 'KE SINI YUK?';
-      ctx.fillStyle = ribbonBg;
-      drawRoundRectPath(ctx, cx + 56, cy + 56, 360, 68, 34);
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = '#060B16';
-      ctx.stroke();
-      ctx.fillStyle = '#FAF5E8';
-      ctx.font = '800 28px Inter, sans-serif';
-      ctx.fillText(ribbonTxt, cx + 92, cy + 100);
 
       ctx.fillStyle = '#080C1C';
-      ctx.font = '700 26px ui-monospace, monospace';
-      const idText = String(window._storyState.spotId || 'DAYIGO');
-      ctx.fillText(idText, cx + cw - 56 - ctx.measureText(idText).width, cy + 100);
+      ctx.font = '900 66px system-ui, -apple-system, sans-serif';
+      ctx.fillText('DayiGO!', cx + 184, cy + 106);
+      ctx.fillStyle = '#FF3D8A';
+      ctx.font = '800 26px system-ui, -apple-system, sans-serif';
+      ctx.fillText('Independent Daily Culture', cx + 186, cy + 144);
 
-      const heroX = cx + 56, heroY = cy + 160, heroW = cw - 112, heroH = 420;
-      const uImg = window._storyState.photoImg;
-      if (mode === 'visited' && uImg && uImg.naturalWidth > 0) {
+      // Rotated lime DAILY ZINE badge
+      ctx.save();
+      ctx.translate(cx + cw - 150, cy + 98);
+      ctx.rotate(-0.08);
+      ctx.fillStyle = '#D8FF3E';
+      drawRoundRectPath(ctx, -96, -34, 192, 68, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#080C1C';
+      ctx.lineWidth = 6;
+      drawRoundRectPath(ctx, -96, -34, 192, 68, 16);
+      ctx.stroke();
+      ctx.fillStyle = '#080C1C';
+      ctx.font = '900 28px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('DAILY ZINE', 0, 10);
+      ctx.restore();
+      ctx.textAlign = 'left';
+
+      // Thin divider below header
+      ctx.fillStyle = '#080C1C';
+      ctx.fillRect(cx + 52, cy + 190, cw - 104, 5);
+
+      // Hook Sticker + Clean Category Eyebrow
+      const hookTxt = mode === 'visited' ? 'BEEN HERE' : 'WORTH A STOP';
+      ctx.font = '900 26px system-ui, -apple-system, sans-serif';
+      const hookW = Math.max(240, ctx.measureText(hookTxt).width + 64);
+      ctx.fillStyle = '#080C1C';
+      drawRoundRectPath(ctx, cx + 56, cy + 226, hookW, 56, 14);
+      ctx.fill();
+      ctx.fillStyle = mode === 'visited' ? '#D8FF3E' : '#FF3D8A';
+      drawRoundRectPath(ctx, cx + 52, cy + 222, hookW, 56, 14);
+      ctx.fill();
+      ctx.strokeStyle = '#080C1C';
+      ctx.lineWidth = 5;
+      drawRoundRectPath(ctx, cx + 52, cy + 222, hookW, 56, 14);
+      ctx.stroke();
+      ctx.fillStyle = mode === 'visited' ? '#080C1C' : '#FAF5E8';
+      ctx.fillText(hookTxt, cx + 84, cy + 259);
+
+      const kat = String(item.Kategori || 'CURATED SPOT').toUpperCase();
+      const area = String(item.Area_Zona || 'JABODETABEK').toUpperCase();
+      ctx.fillStyle = '#080C1C';
+      ctx.font = '800 24px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(area, cx + cw - 52, cy + 259);
+      ctx.textAlign = 'left';
+
+      // Spot Photo Hero (uploaded photo in visited mode, else real Photo_URL with CORS-safe fallback)
+      const heroX = cx + 52, heroY = cy + 306, heroW = cw - 104, heroH = 420;
+      const remoteUrl = item.Photo_URL || item.Foto_URL || item.imageUrl || item.image || item.photo || '';
+      const activeImg = (mode === 'visited' && window._storyState.photoImg && window._storyState.photoImg.naturalWidth > 0)
+        ? window._storyState.photoImg
+        : getSpotStoryRemotePhoto(remoteUrl);
+
+      if (activeImg && activeImg.naturalWidth > 0) {
         ctx.save();
-        drawRoundRectPath(ctx, heroX, heroY, heroW, heroH, 32);
+        drawRoundRectPath(ctx, heroX, heroY, heroW, heroH, 26);
         ctx.clip();
-        const ir = uImg.naturalWidth / uImg.naturalHeight;
+        const ir = activeImg.naturalWidth / activeImg.naturalHeight;
         const hr = heroW / heroH;
-        let sx = 0, sy = 0, sw = uImg.naturalWidth, sh = uImg.naturalHeight;
-        if (ir > hr) { sw = sh * hr; sx = (uImg.naturalWidth - sw) / 2; }
-        else { sh = sw / hr; sy = (uImg.naturalHeight - sh) / 2; }
-        ctx.drawImage(uImg, sx, sy, sw, sh, heroX, heroY, heroW, heroH);
+        let sx = 0, sy = 0, sw = activeImg.naturalWidth, sh = activeImg.naturalHeight;
+        if (ir > hr) { sw = sh * hr; sx = (activeImg.naturalWidth - sw) / 2; }
+        else { sh = sw / hr; sy = (activeImg.naturalHeight - sh) / 2; }
+        ctx.drawImage(activeImg, sx, sy, sw, sh, heroX, heroY, heroW, heroH);
         const grad = ctx.createLinearGradient(0, heroY, 0, heroY + heroH);
-        grad.addColorStop(0, 'rgba(6,11,22,0.45)');
-        grad.addColorStop(0.5, 'rgba(6,11,22,0.08)');
-        grad.addColorStop(1, 'rgba(6,11,22,0.68)');
+        grad.addColorStop(0, 'rgba(8,12,28,0.48)');
+        grad.addColorStop(0.45, 'rgba(8,12,28,0.06)');
+        grad.addColorStop(1, 'rgba(8,12,28,0.72)');
         ctx.fillStyle = grad;
         ctx.fillRect(heroX, heroY, heroW, heroH);
         ctx.restore();
-        drawRoundRectPath(ctx, heroX, heroY, heroW, heroH, 32);
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = '#060B16';
-        ctx.stroke();
       } else {
+        // Stylish Risograph fallback when photo is unavailable or CORS-blocked
+        ctx.save();
+        drawRoundRectPath(ctx, heroX, heroY, heroW, heroH, 26);
         ctx.fillStyle = mode === 'visited' ? '#1D63B8' : '#080C1C';
-        drawRoundRectPath(ctx, heroX, heroY, heroW, heroH, 32);
         ctx.fill();
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = '#060B16';
-        ctx.stroke();
-        ctx.fillStyle = mode === 'visited' ? '#F7B500' : '#F44E9B';
+        ctx.clip();
+        ctx.fillStyle = 'rgba(216,255,62,0.10)';
+        for (let px = heroX + 24; px < heroX + heroW; px += 34) {
+          for (let py = heroY + 24; py < heroY + heroH; py += 34) {
+            ctx.beginPath();
+            ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.fillStyle = mode === 'visited' ? '#F7B500' : '#FF3D8A';
         ctx.beginPath();
-        ctx.arc(heroX + heroW - 110, heroY + 120, 86, 0, Math.PI * 2);
+        ctx.arc(heroX + heroW - 104, heroY + 114, 78, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = 'rgba(250,245,232,0.14)';
         ctx.beginPath();
-        ctx.arc(heroX + 120, heroY + heroH - 40, 140, 0, Math.PI * 2);
+        ctx.arc(heroX + 110, heroY + heroH - 40, 128, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
       }
+      ctx.strokeStyle = '#080C1C';
+      ctx.lineWidth = 6;
+      drawRoundRectPath(ctx, heroX, heroY, heroW, heroH, 26);
+      ctx.stroke();
 
-      const kat = String(item.Kategori || 'Kurasi DayiGO!').toUpperCase();
-      const area = String(item.Area_Zona || 'Jabodetabek').toUpperCase();
+      // Overlay category & area labels cleanly on hero
       ctx.fillStyle = '#FAF5E8';
-      ctx.font = '800 28px Inter, sans-serif';
-      ctx.fillText(kat, heroX + 44, heroY + 86);
+      ctx.font = '800 24px ui-monospace, monospace';
+      ctx.fillText(kat, heroX + 34, heroY + 52);
       ctx.fillStyle = '#F7B500';
-      ctx.font = '800 54px Inter, sans-serif';
-      ctx.fillText(area, heroX + 44, heroY + heroH - 54);
+      ctx.font = '900 44px system-ui, -apple-system, sans-serif';
+      ctx.fillText(area, heroX + 34, heroY + heroH - 36);
 
+      // Spot Title
       const name = item.Nama_Tempat || item.Nama_Event_Spot || item._name || 'Spot Pilihan';
       ctx.fillStyle = '#080C1C';
-      ctx.font = '800 66px Inter, sans-serif';
-      const titleLines = wrapCanvasLines(ctx, name, cw - 112, 2);
-      let ty = heroY + heroH + 98;
+      ctx.font = '900 54px system-ui, -apple-system, sans-serif';
+      const titleLines = wrapCanvasLines(ctx, name, cw - 104, 2);
+      let ty = heroY + heroH + 74;
       titleLines.forEach(ln => {
-        ctx.fillText(ln, cx + 56, ty);
-        ty += 78;
+        ctx.fillText(ln, cx + 52, ty);
+        ty += 66;
       });
 
-      ty += 12;
+      // Clean Metadata Pills (Budget + Plain-text Google Rating, zero raw HTML/SVG)
+      ty += 4;
       const pills = [];
-      if (item.Budget_Tier || item.Estimasi_Budget) pills.push({ txt: item.Budget_Tier || item.Estimasi_Budget, bg: '#F7B500', fg: '#080C1C' });
-      if (item.Google_Rating) pills.push({ txt: '<svg class="dg-ico" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.6 12 17.5 6.2 20.6 7.3 14.2 2.6 9.6 9.1 8.7"/></svg> ' + item.Google_Rating + ' Google', bg: '#FAF5E8', fg: '#080C1C' });
-      // PREF-Q056: Personal Taste/match score intentionally hidden from public card pills.
-      let px = cx + 56;
-      ctx.font = '800 26px Inter, sans-serif';
-      pills.forEach(p => {
-        const pw = ctx.measureText(p.txt).width + 44;
+      if (item.Budget_Tier || item.Estimasi_Budget) {
+        pills.push({ txt: String(item.Budget_Tier || item.Estimasi_Budget).trim(), bg: '#F7B500', fg: '#080C1C' });
+      }
+      if (item.Google_Rating) {
+        pills.push({ txt: String(item.Google_Rating).trim() + ' / 5 Google', bg: '#F2EBD5', fg: '#080C1C' });
+      }
+      let px = cx + 52;
+      ctx.font = '800 24px system-ui, -apple-system, sans-serif';
+      pills.forEach(pl => {
+        const pw = ctx.measureText(pl.txt).width + 40;
         if (px + pw < cx + cw - 40) {
-          ctx.fillStyle = p.bg;
-          drawRoundRectPath(ctx, px, ty, pw, 56, 28);
+          ctx.fillStyle = pl.bg;
+          drawRoundRectPath(ctx, px, ty, pw, 50, 25);
           ctx.fill();
-          ctx.lineWidth = 3.5;
-          ctx.strokeStyle = '#060B16';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#080C1C';
           ctx.stroke();
-          ctx.fillStyle = p.fg;
-          ctx.fillText(p.txt, px + 22, ty + 37);
-          px += pw + 16;
+          ctx.fillStyle = pl.fg;
+          ctx.fillText(pl.txt, px + 20, ty + 33);
+          px += pw + 14;
         }
       });
 
-      ty += 112;
-      ctx.strokeStyle = 'rgba(6, 11, 22, 0.2)';
-      ctx.setLineDash([12, 10]);
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(cx + 56, ty);
-      ctx.lineTo(cx + cw - 56, ty);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ty += 58;
-      ctx.fillStyle = '#1D63B8';
-      ctx.font = '800 24px Inter, sans-serif';
-      ctx.fillText(mode === 'visited' ? 'CATATAN SINGKAT' : 'KENAPA WORTH IT', cx + 56, ty);
-      ty += 48;
-      const bodyTxt = (mode === 'visited' && userNote)
+      // Cream Editorial Note Box (matching v275-v276 Story Poster)
+      const noteBoxY = ty + 76;
+      const footY = cy + 1256;
+      const maxBoxH = Math.max(150, footY - noteBoxY - 34);
+      const rawBody = (mode === 'visited' && userNote)
         ? ('"' + userNote + '"')
-        : (item.Highlight_Menu_Wajib || item.Kenapa_Hype || item.Catatan_Tambahan || 'Tempat santai pilihan DayiGO! untuk weekend ini.');
-      ctx.fillStyle = '#080C1C';
-      ctx.font = '600 34px Inter, sans-serif';
-      wrapCanvasLines(ctx, bodyTxt, cw - 112, 3).forEach(ln => {
-        ctx.fillText(ln, cx + 56, ty);
-        ty += 48;
-      });
+        : String(item.Highlight_Menu_Wajib || item.Kenapa_Hype || item.Catatan_Tambahan || 'A quiet pick from DayiGO! for your next stop.').trim();
+      const bodyTxt = rawBody.replace(/\s+/g, ' ');
+      const bestTime = String(item.Waktu_Paling_Pas || item.Jam_Emas_Sepi || '').trim();
+      const boxH = Math.min(maxBoxH, bestTime ? 228 : 190);
 
-      const footY = cy + ch - 210;
-      ctx.fillStyle = '#080C1C';
-      drawRoundRectPath(ctx, cx + 56, footY, cw - 112, 150, 28);
+      ctx.fillStyle = '#F2EBD5';
+      drawRoundRectPath(ctx, cx + 52, noteBoxY, cw - 104, boxH, 20);
       ctx.fill();
-      const cur = (typeof pickCuratorForSpot === 'function') ? pickCuratorForSpot(item) : null;
-      ctx.fillStyle = '#F7B500';
-      ctx.font = '800 22px Inter, sans-serif';
-      ctx.fillText('WAKTU PALING PAS', cx + 92, footY + 52);
-      ctx.fillText('SOUNDTRACK CURATOR', cx + 450, footY + 52);
-      ctx.fillStyle = '#FAF5E8';
-      ctx.font = '700 30px Inter, sans-serif';
-      ctx.fillText((item.Waktu_Paling_Pas || item.Jam_Emas_Sepi || 'Pagi / Sore').slice(0, 20), cx + 92, footY + 102);
-      ctx.fillText((cur ? cur.name : 'DayiGO! Mix').slice(0, 22), cx + 450, footY + 102);
+      ctx.strokeStyle = '#080C1C';
+      ctx.lineWidth = 5;
+      drawRoundRectPath(ctx, cx + 52, noteBoxY, cw - 104, boxH, 20);
+      ctx.stroke();
+      ctx.fillStyle = '#FF3D8A';
+      ctx.fillRect(cx + 52, noteBoxY + 18, 12, boxH - 36);
 
-      ctx.fillStyle = 'rgba(250, 245, 232, 0.78)';
-      ctx.font = '700 28px ui-monospace, monospace';
-      const wm = 'DAYIGO! • DAILY CULTURE';
-      ctx.fillText(wm, (W - ctx.measureText(wm).width) / 2, 1805);
-      ctx.fillStyle = 'rgba(250, 245, 232, 0.45)';
-      ctx.font = '600 22px Inter, sans-serif';
-      const sub = 'Slow Discovery • Jabodetabek';
-      ctx.fillText(sub, (W - ctx.measureText(sub).width) / 2, 1846);
+      ctx.fillStyle = '#FF3D8A';
+      ctx.font = '800 22px ui-monospace, monospace';
+      ctx.fillText(mode === 'visited' ? 'CATATAN SINGKAT' : 'WHY IT WORKS', cx + 88, noteBoxY + 46);
+
+      ctx.fillStyle = '#080C1C';
+      ctx.font = '700 30px system-ui, -apple-system, sans-serif';
+      let ny = noteBoxY + 88;
+      wrapCanvasLines(ctx, bodyTxt, cw - 166, bestTime ? 2 : 3).forEach(ln => {
+        ctx.fillText(ln, cx + 88, ny);
+        ny += 42;
+      });
+      if (bestTime) {
+        ctx.fillStyle = '#080C1C';
+        ctx.font = '800 22px ui-monospace, monospace';
+        const btLabel = 'BEST TIME  •  ' + bestTime.replace(/\s+/g, ' ');
+        ctx.fillText(wrapCanvasLines(ctx, btLabel, cw - 166, 1)[0] || btLabel, cx + 88, noteBoxY + boxH - 26);
+      }
+
+      // Bottom Footer + Dynamic QR Stamp (deep-links to ?spot=<id>)
+      ctx.fillStyle = '#080C1C';
+      ctx.fillRect(cx + 52, footY, cw - 104, 5);
+
+      const _spotIdStr = String(window._storyState.spotId || '').trim();
+      const _spotQrUrl = _spotIdStr
+        ? ('https://dayigo.fun/?spot=' + encodeURIComponent(_spotIdStr))
+        : 'https://dayigo.fun/?tab=finds';
+
+      ctx.fillStyle = '#080C1C';
+      ctx.font = '900 32px system-ui, -apple-system, sans-serif';
+      ctx.fillText('Read more & save this spot.', cx + 52, footY + 70);
+      ctx.fillStyle = '#FF3D8A';
+      ctx.font = '800 26px system-ui, -apple-system, sans-serif';
+      ctx.fillText('Scan to open on DayiGO!', cx + 52, footY + 114);
+      ctx.fillStyle = '#080C1C';
+      ctx.font = '700 22px ui-monospace, monospace';
+      ctx.fillText(_spotQrUrl.replace('https://', '').slice(0, 34), cx + 52, footY + 158);
+
+      const qrSize = 184;
+      const qrX = cx + cw - 52 - qrSize;
+      const qrY = footY + 24;
+      if (typeof window.dgRenderQrToCanvas === 'function') {
+        window.dgRenderQrToCanvas(ctx, _spotQrUrl, qrX, qrY, qrSize);
+      }
+
+      // Outside card caption (IG Story safe zone)
+      ctx.fillStyle = 'rgba(250,245,232,0.72)';
+      ctx.font = '700 24px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('dayigo.fun  •  Daily Picks, No Fluff', 540, 1790);
+      ctx.textAlign = 'left';
     }
 
     
@@ -18205,6 +18367,18 @@ function startJourneyClock() {
               const au = QR_BASE_URL + '?article=' + encodeURIComponent(activeKey);
               if (utf8Bytes(au).length <= 62) return au;
             }
+          }
+          if (hint && typeof hint === 'object') {
+            if (hint.title && typeof WHATS_ON_TOPICS !== 'undefined' && Array.isArray(WHATS_ON_TOPICS)) {
+              const _ht = String(hint.title).trim().toLowerCase();
+              const _hi = WHATS_ON_TOPICS.findIndex(function(x) {
+                return x && String(x.title || '').trim().toLowerCase() === _ht;
+              });
+              if (_hi >= 0) return QR_BASE_URL + '?spill=' + _hi;
+            }
+            const _br = String(hint.brand || hint.badge || '').toUpperCase();
+            if (_br.includes('SPILL')) return QR_BASE_URL + '?tab=spill';
+            if (_br.includes('SIDE B')) return QR_BASE_URL + '?tab=sideb';
           }
         } catch (e) {}
         return QR_BASE_URL;
@@ -19900,8 +20074,13 @@ function startJourneyClock() {
         const narasiTxt = (!_rawQuote || _genericQuotes.test(_rawQuote))
           ? (_fallbackNarasi || 'Full story, context, and curated details inside DayiGO!.')
           : _rawQuote;
-        const hookTxt = metaTxt
-          ? metaTxt.toUpperCase().slice(0, 34)
+        const _cleanHook = metaTxt
+          .replace(/\s*[•·]\s*\d+\s*(?:mnt|menit|min)(?:\s*baca)?/gi, '')
+          .replace(/^ringkasan\s+hari\s+ini\s*/i, '')
+          .replace(/^edisi\s*#?\d+\s*[•·\-–]?\s*/i, '')
+          .trim();
+        const hookTxt = _cleanHook
+          ? _cleanHook.toUpperCase().slice(0, 28)
           : 'WORTH A SLOW READ';
         if (typeof window.dgOpenShareCard === 'function') {
           window.dgOpenShareCard({
@@ -20193,6 +20372,15 @@ function startJourneyClock() {
         const pil = (typeof dgSpillPillar === 'function') ? dgSpillPillar(t) : { key: 'kota', label: 'Kota' };
         const safePlat = t.platform || 'Spill';
         const readKey = (typeof dgSpillKey === 'function') ? dgSpillKey(t) : ('spill-' + String(t.title || '').slice(0, 40));
+        let _rawSpillIdx = -1;
+        if (typeof WHATS_ON_TOPICS !== 'undefined' && Array.isArray(WHATS_ON_TOPICS)) {
+          _rawSpillIdx = WHATS_ON_TOPICS.indexOf(t);
+          if (_rawSpillIdx < 0 && t.title) {
+            const _tt = String(t.title).trim().toLowerCase();
+            _rawSpillIdx = WHATS_ON_TOPICS.findIndex(function(x) { return x && String(x.title || '').trim().toLowerCase() === _tt; });
+          }
+        }
+        const _directSpillUrl = _rawSpillIdx >= 0 ? ('https://dayigo.fun/?spill=' + _rawSpillIdx) : 'https://dayigo.fun/?tab=spill';
         const lf = (typeof dgFindSpillLongform === 'function') ? dgFindSpillLongform(t) : null;
         const ohGituText = (lf && lf.ohGitu) ? lf.ohGitu : ((typeof dgSpillOhGitu === 'function') ? dgSpillOhGitu(t) : (t.desc || ''));
         const mainDesc = t.desc || 'Kabar pilihan hari ini yang pas sama ritme pagi sampai sore.';
@@ -20205,6 +20393,7 @@ function startJourneyClock() {
         if (lf) {
           window.dgOpenCustomArticle({
             readKey: readKey,
+            shareUrl: _directSpillUrl,
             shareBrand: 'DAYIGO! SPILL',
             tabKey: 'spill',
             activeSeg: 2,
@@ -20232,6 +20421,7 @@ function startJourneyClock() {
         }
         window.dgOpenCustomArticle({
           readKey: readKey,
+          shareUrl: _directSpillUrl,
           shareBrand: 'DAYIGO! SPILL',
           tabKey: 'spill',
           activeSeg: 2,
@@ -24764,7 +24954,7 @@ function startJourneyClock() {
   <footer id="dgLockedFooter" role="contentinfo" aria-label="Footer DayiGO!">
     <button type="button" class="dg-lf-brand" onclick="if(typeof switchTab==='function') switchTab('frontpage'); window.scrollTo({top:0,behavior:'smooth'});" aria-label="Beranda DayiGO!">
       <span class="dg-lf-word">DayiGO!</span>
-      <span class="dg-lf-ver">v274</span>
+      <span class="dg-lf-ver">v277</span>
       <span class="dg-lf-tag">Independent Daily Culture</span>
     </button>
     <div class="dg-lf-right">
@@ -25731,12 +25921,17 @@ function startJourneyClock() {
       ctx.fillStyle = '#F7B500'; ctx.fillRect(720, 1898, 360, 22);
 
       // Subtle safe-area top kicker (IG Story safe zone)
+      const _edShortMatch = String(window._dgIssueCode || '').match(/EDISI\s*#?\d+/i);
+      const _edShort = _edShortMatch ? _edShortMatch[0].toUpperCase() : 'LIVE EDITION';
       ctx.fillStyle = '#FAF5E8';
       ctx.font = '800 24px ui-monospace, monospace';
-      ctx.fillText('DAYIGO!  •  DAILY ZINE  •  ' + (window._dgIssueCode || 'LIVE'), 84, 152);
+      ctx.textAlign = 'left';
+      ctx.fillText('DAYIGO!  •  ' + _edShort, 84, 152);
       ctx.fillStyle = '#D8FF3E';
       ctx.font = '900 24px ui-monospace, monospace';
-      ctx.fillText("TODAY'S EDIT", 812, 152);
+      ctx.textAlign = 'right';
+      ctx.fillText("TODAY'S EDIT", 1004, 152);
+      ctx.textAlign = 'left';
 
       // Main Cream Poster Card + Bold Offset Shadow
       const cx = 72, cy = 200, cw = 936, ch = 1490;
@@ -25827,9 +26022,24 @@ function startJourneyClock() {
       ctx.font = '900 72px system-ui, -apple-system, sans-serif';
       const headlineEndY = drawWrapped(ctx, info.title || 'DayiGO!', cx + 52, cy + 448, cw - 104, 88, 5);
 
-      // LAYER 3: NARASI (cream-tinted narrative box with pink left bar)
-      const narBoxY = Math.min(cy + 940, Math.max(headlineEndY + 34, cy + 680));
-      const narBoxH = Math.min(340, (cy + 1220) - narBoxY);
+      // LAYER 3: NARASI (auto-sized cream-tinted narrative box, clean prefixes)
+      const _cleanNar = String(info.sub || 'Full story, context, and curated details inside DayiGO!.')
+        .replace(/^(?:oh\s+gitu|intinya(?:\s*[•·\-–]?\s*15\s*detik)?)\s*:?\s*/i, '')
+        .trim();
+      ctx.font = '700 36px system-ui, -apple-system, sans-serif';
+      const _maxNarW = cw - 178;
+      const _words = _cleanNar.split(/\s+/);
+      let _line = '', _lineCount = 0;
+      for (let i = 0; i < _words.length; i++) {
+        const test = _line ? _line + ' ' + _words[i] : _words[i];
+        if (ctx.measureText(test).width > _maxNarW && _line) { _lineCount++; _line = _words[i]; }
+        else { _line = test; }
+      }
+      if (_line) _lineCount++;
+      const _fitLines = Math.max(1, Math.min(5, _lineCount));
+      const narBoxY = Math.min(cy + 960, Math.max(headlineEndY + 38, cy + 690));
+      const _maxBoxH = Math.max(140, (cy + 1215) - narBoxY);
+      const narBoxH = Math.min(_maxBoxH, Math.max(148, _fitLines * 50 + 68));
       ctx.fillStyle = '#F2EBD5';
       drawRoundRect(ctx, cx + 52, narBoxY, cw - 104, narBoxH, 20);
       ctx.fill();
@@ -25842,16 +26052,8 @@ function startJourneyClock() {
 
       ctx.fillStyle = '#080C1C';
       ctx.font = '700 36px system-ui, -apple-system, sans-serif';
-      const narasiLines = Math.max(2, Math.floor((narBoxH - 56) / 50));
-      drawWrapped(
-        ctx,
-        String(info.sub || 'Full story, context, and curated details inside DayiGO!.').trim(),
-        cx + 90,
-        narBoxY + 66,
-        cw - 178,
-        50,
-        narasiLines
-      );
+      const narasiLines = Math.max(1, Math.floor((narBoxH - 48) / 50));
+      drawWrapped(ctx, _cleanNar, cx + 90, narBoxY + 66, _maxNarW, 50, narasiLines);
 
       // Bottom Footer + Dynamic QR Stamp
       const footY = cy + 1256;
