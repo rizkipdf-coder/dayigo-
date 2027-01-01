@@ -10098,7 +10098,7 @@
     const SWR_CONFIG = Object.freeze({
       STATE_KEY: 'dayigo_state_v1',
       CACHE_KEY: 'dayigo_swr_cache',
-      CACHE_VERSION: 'v255', // Bump ke 'v2' jika struktur kolom Google Sheets berubah
+      CACHE_VERSION: 'v257', // Bump ke 'v2' jika struktur kolom Google Sheets berubah
       TIMEOUT_MS: 10000    // 10 detik AbortController timeout (antisipasi cold-start GAS)
     });
 
@@ -17068,7 +17068,13 @@ function startJourneyClock() {
           const params = new URLSearchParams(window.location.search);
           const artKey = (params.get('article') || '').trim();
           const spillParam = params.get('spill');
-          if (!artKey && (spillParam === null || spillParam === '')) return;
+          const tabParam = (params.get('tab') || '').trim().toLowerCase();
+          if (!artKey && (spillParam === null || spillParam === '') && !tabParam) return;
+          if (!artKey && (spillParam === null || spillParam === '') && tabParam && typeof switchTab === 'function') {
+            const tabMap = { finds: 'radar', radar: 'radar', spill: 'spill', spin: 'kocok', sideb: 'audio', 'side-b': 'audio', audio: 'audio', arcade: 'nunggu', paspor: 'passport', passport: 'passport' };
+            const tgt = tabMap[tabParam];
+            if (tgt) { setTimeout(function() { switchTab(tgt); }, 180); return; }
+          }
           let tries = 0;
           function attemptOpen() {
             tries++;
@@ -18870,9 +18876,12 @@ function startJourneyClock() {
       window.dgShareArticle = function() {
         const title = dgCurrentSharePayload.title || 'DayiGO! Side B';
         const quote = dgCurrentSharePayload.quote || '';
-        const text = title + '\n' + quote + '\n— DayiGO! Side B (https://dayigo.fun/)';
+        const shareUrl = (typeof window.dgBuildShareUrl === 'function')
+          ? window.dgBuildShareUrl(dgCurrentSharePayload)
+          : 'https://dayigo.fun/';
+        const text = title + '\n' + quote + '\n— DayiGO! (' + shareUrl + ')';
         if (navigator.share) {
-          navigator.share({ title: title, text: text, url: 'https://dayigo.fun/' }).catch(function(){});
+          navigator.share({ title: title, text: text, url: shareUrl }).catch(function(){});
           return;
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -24394,18 +24403,82 @@ function startJourneyClock() {
     }
 
     function pickShareContext() {
+      // 1. Jika reader artikel/spill sedang terbuka, pakai slug artikel yang aktif
+      const readerOpen = document.querySelector('#dgReaderModal.open, .dg-reader-backdrop.open, .dg-reader-overlay.is-open');
+      const activeKey = (typeof dgCurrentArticleKey === 'string') ? dgCurrentArticleKey.trim() : '';
+      if (readerOpen && activeKey && activeKey !== 'custom' && activeKey !== 'card') {
+        const shareTitle = (typeof dgCurrentSharePayload === 'object' && dgCurrentSharePayload && dgCurrentSharePayload.title)
+          ? dgCurrentSharePayload.title
+          : 'DayiGO! Side B';
+        const shareSub = (typeof dgCurrentSharePayload === 'object' && dgCurrentSharePayload && dgCurrentSharePayload.quote)
+          ? dgCurrentSharePayload.quote
+          : 'Baca lengkap di DayiGO!';
+        const built = (typeof window.dgBuildShareUrl === 'function')
+          ? window.dgBuildShareUrl(dgCurrentSharePayload)
+          : 'https://dayigo.fun/';
+        return { badge: 'ARTIKEL • HARI INI', title: shareTitle, sub: shareSub, url: built };
+      }
+
+      // 2. Tab Side B (Putaran Hari Ini)
       const sideB = document.getElementById('tab-audio');
       const isSideB = sideB && sideB.style.display !== 'none' && !sideB.classList.contains('hidden');
       if (isSideB) {
         const t = (document.getElementById('dgVinylTitle')?.textContent || '').trim();
         const a = (document.getElementById('dgVinylArtist')?.textContent || '').split('·')[0].trim();
-        if (t) return { badge: 'SIDE B • PUTARAN HARI INI', title: t, sub: a || 'Pilihan musik harian DayiGO!' };
+        if (t) {
+          return {
+            badge: 'SIDE B • PUTARAN HARI INI',
+            title: t,
+            sub: a || 'Pilihan musik harian DayiGO!',
+            articleKey: (window._dgActiveAlbumKey || 'live-alb-1')
+          };
+        }
       }
+
+      // 3. Frontpage / Cover Story — cocokkan judul ke WHATS_ON_TOPICS agar QR direct ke ?spill=<idx>
       const cover = document.querySelector('#tab-frontpage h1, #tab-frontpage h2, .cover-title');
       if (cover && cover.textContent.trim()) {
-        return { badge: 'COVER STORY • HARI INI', title: cover.textContent.trim(), sub: 'Kurasi budaya, musik, dan spot harian.' };
+        const cTitle = cover.textContent.trim();
+        let matchedIdx = 0;
+        if (typeof WHATS_ON_TOPICS !== 'undefined' && Array.isArray(WHATS_ON_TOPICS) && WHATS_ON_TOPICS.length > 0) {
+          const low = cTitle.toLowerCase().slice(0, 28);
+          const found = WHATS_ON_TOPICS.findIndex(x => String(x && x.title || '').toLowerCase().includes(low));
+          matchedIdx = found >= 0 ? found : 0;
+        }
+        return {
+          badge: 'COVER STORY • HARI INI',
+          title: cTitle,
+          sub: 'Kurasi budaya, musik, dan spot harian.',
+          spillIdx: matchedIdx
+        };
       }
-      return { badge: 'INDEPENDENT DAILY CULTURE', title: 'DayiGO! Weekend & Daily Picks', sub: 'Kurasi musik Side B, Spill, dan spot Finds Jabodetabek.' };
+
+      // 4. Tab-level deep links untuk semua tab lain (Spill, Finds, Spin, Arcade, Paspor)
+      const isVis = function(id) {
+        const el = document.getElementById(id);
+        return !!(el && el.style.display !== 'none' && !el.classList.contains('hidden'));
+      };
+      if (isVis('tab-spill')) {
+        return { badge: 'SPILL • KABAR HARI INI', title: 'Spill & Kurasi Kota Hari Ini', sub: 'Isu budaya, pameran, dan musik pilihan DayiGO!', url: 'https://dayigo.fun/?tab=spill' };
+      }
+      if (isVis('tab-radar')) {
+        return { badge: 'FINDS • SPOT PILIHAN', title: 'Finds Jabodetabek DayiGO!', sub: 'Kopi, ruang dengar, galeri, dan spot akhir pekan.', url: 'https://dayigo.fun/?tab=finds' };
+      }
+      if (isVis('tab-kocok')) {
+        return { badge: 'SPIN • IDE AKHIR PEKAN', title: 'Spin Ide DayiGO!', sub: 'Putar rekomendasi spot & suasana sesuai mood.', url: 'https://dayigo.fun/?tab=spin' };
+      }
+      if (isVis('tab-nunggu')) {
+        return { badge: 'ARCADE • SANTAI SEJENAK', title: 'DayiGO! Arcade', sub: 'Main santai sambil nunggu kopi atau jadwal.', url: 'https://dayigo.fun/?tab=arcade' };
+      }
+      if (isVis('tab-passport')) {
+        return { badge: 'PASPOR • KOLEKSI', title: 'Paspor DayiGO!', sub: 'Catatan baca, simpanan spot, dan putaran favorit.', url: 'https://dayigo.fun/?tab=paspor' };
+      }
+      return {
+        badge: 'INDEPENDENT DAILY CULTURE',
+        title: 'DayiGO! Weekend & Daily Picks',
+        sub: 'Kurasi musik Side B, Spill, dan spot Finds Jabodetabek.',
+        url: 'https://dayigo.fun/?tab=spill'
+      };
     }
 
     window.dgOpenShareCard = function(customCtx) {
@@ -24485,7 +24558,10 @@ function startJourneyClock() {
       ctx.fillText('Daily Culture • Jakarta', 140, 1486);
       ctx.fillStyle = '#080C1C';
       ctx.font = '800 22px ui-monospace, monospace';
-      ctx.fillText('SCAN QR TO OPEN ↗', 140, 1534);
+      const _storyQrPreview = (typeof window.dgBuildShareUrl === 'function')
+        ? window.dgBuildShareUrl(info).replace('https://', '')
+        : 'dayigo.fun/';
+      ctx.fillText('SCAN QR • ' + _storyQrPreview.slice(0, 32), 140, 1534);
 
       // Draw crisp dynamic offline Risograph QR Stamp (deep-links to active article/spill/story!)
       const qrSize = 188;
