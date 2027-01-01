@@ -1,0 +1,115 @@
+name: DayiGO! Auto-Sync Sheet Snapshot & QA
+
+on:
+  schedule:
+    # 03:15 WIB (20:15 UTC) — setelah siklus update harian 03:00 WIB
+    - cron: '15 20 * * *'
+    # Refresh berkala tiap 6 jam (hindari menit :00 agar tidak antre)
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'sw.js'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dayigo-auto-sync
+  cancel-in-progress: true
+
+jobs:
+  sync_and_qa:
+    name: Sync Google Sheet JSON + QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: QA check (sw.js syntax & duplicate HTML guard)
+        run: |
+          if [ -f sw.js ]; then
+            node --check sw.js
+            echo "sw.js syntax OK"
+          fi
+          dups=$(find . -maxdepth 1 -name "dayigo_independent_daily_culture*.html" -type f)
+          if [ -n "$dups" ]; then
+            echo "::warning::Terdeteksi file duplikat hasil download Canvas: $dups"
+          fi
+          if [ ! -f index.html ]; then
+            echo "::error::index.html tidak ditemukan di root repository!"
+            exit 1
+          fi
+          echo "index.html size: $(wc -c < index.html) bytes"
+
+      - name: Fetch live snapshot from Google Apps Script (Code.gs)
+        env:
+          DAYIGO_API_URL: ${{ secrets.DAYIGO_API_URL }}
+        run: |
+          if [ -z "$DAYIGO_API_URL" ]; then
+            echo "::notice::Secret DAYIGO_API_URL belum diisi. Lewati fetch JSON (QA tetap jalan)."
+            exit 0
+          fi
+
+          mkdir -p data
+          node - << 'EOF'
+          const fs = require('fs');
+          const url = process.env.DAYIGO_API_URL.trim();
+
+          async function run() {
+            const sep = url.includes('?') ? '&' : '?';
+            const res = await fetch(url + sep + 'action=all', {
+              redirect: 'follow',
+              headers: { 'User-Agent': 'DayiGO-GitHub-Sync/1.0' }
+            });
+            if (!res.ok) {
+              throw new Error('HTTP ' + res.status + ' dari endpoint Apps Script');
+            }
+            const text = await res.text();
+            if (!text.trim().startsWith('{')) {
+              throw new Error('Respons bukan JSON (kemungkinan halaman login/error Apps Script)');
+            }
+            const data = JSON.parse(text);
+            if (data.ok === false) {
+              throw new Error('API mengembalikan ok:false — ' + (data.error || 'unknown error'));
+            }
+            fs.writeFileSync('data/dayigo-live.json.tmp', JSON.stringify(data, null, 2) + '\n', 'utf8');
+            console.log('Snapshot valid:', Object.keys(data).join(', '));
+          }
+
+          run().catch((err) => {
+            console.error('Sync gagal:', err.message);
+            process.exit(1);
+          });
+          EOF
+
+          if [ -f data/dayigo-live.json.tmp ]; then
+            mv data/dayigo-live.json.tmp data/dayigo-live.json
+          fi
+
+      - name: Commit snapshot jika ada perubahan data
+        run: |
+          if [ ! -f data/dayigo-live.json ]; then
+            echo "Tidak ada snapshot baru untuk di-commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/dayigo-live.json
+          if git diff --cached --quiet; then
+            echo "Data snapshot sama persis — tidak perlu commit baru."
+          else
+            git commit -m "chore(sync): auto-update data/dayigo-live.json"
+            git push
+            echo "Snapshot baru berhasil di-push -> Cloudflare otomatis deploy!"
+          fi
