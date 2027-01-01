@@ -1,0 +1,57 @@
+name: DayiGO! Deploy Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: dayigo-prod-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  verify-and-deploy:
+    name: Verify & Deploy to https://dayigo.fun
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://dayigo.fun
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run pre-deploy syntax checks
+        run: |
+          node --check sw.js
+          node - << 'EOF'
+          const fs = require('fs');
+          const { execFileSync } = require('child_process');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
+          let errs = 0;
+          scripts.forEach((m, i) => {
+            if (!m[1].trim()) return;
+            const tmp = `/tmp/dg_deploy_${i}.js`;
+            fs.writeFileSync(tmp, m[1], 'utf8');
+            try { execFileSync('node', ['--check', tmp], { stdio: 'pipe' }); }
+            catch (e) { errs++; console.error(`Script #${i}:`, e.stderr.toString()); }
+          });
+          if (errs > 0) process.exit(1);
+          console.log(`Pre-deploy check OK: ${scripts.length} scripts passed.`);
+          EOF
+
+      - name: Deploy Worker via Wrangler
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.jsonc --env production
