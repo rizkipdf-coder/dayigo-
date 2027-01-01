@@ -37,7 +37,7 @@ jobs:
             console.log('manifest.json OK:', m.name, m.display);
           "
 
-      - name: Check all inline scripts and guardrails in index.html
+      - name: Check all inline scripts and guardrails in index.html & public files
         run: |
           node - << 'EOF'
           const fs = require('fs');
@@ -60,16 +60,21 @@ jobs:
           });
           if (errs > 0) process.exit(1);
 
-          if (/netlify/i.test(html)) {
-            throw new Error('Forbidden Netlify reference found in index.html');
-          }
-          if (/go\.dayigo\.workers\.dev/i.test(html)) {
-            throw new Error('Legacy go.dayigo.workers.dev URL found in index.html — use dayigo.fun');
+          const filesToScreen = ['index.html', 'sw.js', 'manifest.json', 'robots.txt', 'sitemap.xml', '_headers'];
+          for (const f of filesToScreen) {
+            if (!fs.existsSync(f)) continue;
+            const content = fs.readFileSync(f, 'utf8');
+            if (/netlify/i.test(content)) {
+              throw new Error(`Forbidden Netlify reference found in ${f}`);
+            }
+            if (/workers\.dev/i.test(content)) {
+              throw new Error(`Legacy workers.dev URL found in ${f} — use dayigo.fun`);
+            }
           }
           if (/class="dg-reader-sub"/i.test(html)) {
             throw new Error('Forbidden internal divider heading (.dg-reader-sub) found in index.html');
           }
-          console.log(`CI PASS: ${scripts.length} inline scripts checked, 0 errors, 0 policy violations.`);
+          console.log(`CI PASS: ${scripts.length} inline scripts checked, ${filesToScreen.length} public files screened, 0 errors, 0 policy violations.`);
           EOF
 
       - name: Check required public files exist
