@@ -44,7 +44,7 @@ jobs:
           const { execFileSync } = require('child_process');
           const html = fs.readFileSync('index.html', 'utf8');
 
-          const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
+          const scripts = [...html.matchAll(/<script(?![^>]*application\/ld\+json)(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
           let errs = 0;
           scripts.forEach((m, i) => {
             const code = m[1];
