@@ -49,9 +49,19 @@ jobs:
           console.log(`Pre-deploy check OK: ${scripts.length} scripts passed.`);
           EOF
 
+      - name: Prepare clean dist/ folder (exclude node_modules & dotfiles)
+        run: |
+          rm -rf dist && mkdir -p dist
+          for f in index.html sw.js manifest.json apple-touch-icon.png dayigo-icon-512.png og-cover.png robots.txt sitemap.xml _headers; do
+            if [ -f "$f" ]; then cp "$f" dist/; fi
+          done
+          if [ -d data ]; then cp -r data dist/; fi
+          ls -lh dist/
+
       - name: Deploy Worker via Wrangler
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "latest"
           command: deploy --config wrangler.jsonc --env production
