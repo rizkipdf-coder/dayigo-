@@ -1,4 +1,8 @@
 User-agent: *
+
 Allow: /
 
-Sitemap: https://dayigo.netlify.app/sitemap.xml
+
+
+Sitemap: https://dayigo.fun/sitemap.xml
+
