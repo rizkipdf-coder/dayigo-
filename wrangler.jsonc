@@ -1,0 +1,49 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "go",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "single-page-application"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "routes": [
+    {
+      "pattern": "dayigo.fun",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.dayigo.fun",
+      "custom_domain": true
+    }
+  ],
+  "env": {
+    "dev": {
+      "name": "dayigo-dev"
+    },
+    "staging": {
+      "name": "dayigo-staging"
+    },
+    "production": {
+      "name": "go",
+      "routes": [
+        {
+          "pattern": "dayigo.fun",
+          "custom_domain": true
+        },
+        {
+          "pattern": "www.dayigo.fun",
+          "custom_domain": true
+        }
+      ]
+    }
+  },
+  "triggers": {
+    "crons": [
+      "0 20 * * *"
+    ]
+  }
+}
