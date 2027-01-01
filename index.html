@@ -9457,7 +9457,7 @@
           <img id="footerMascotImg" src="" alt="" class="hidden" aria-hidden="true"  loading="lazy" decoding="async" />
           <div class="flex items-center gap-2">
             <span class="dg-syne font-extrabold text-2xl text-[#F5F2EB]">DayiGO!</span>
-            <span class="dg-tag-lime" id="dgFooterVerBadge">v251</span>
+            <span class="dg-tag-lime" id="dgFooterVerBadge">v260</span>
           </div>
           <p class="dg-mono text-[10px] uppercase tracking-wider opacity-60 mt-1">Independent Daily Culture · Jakarta</p>
         </div>
@@ -10114,7 +10114,7 @@
     const SWR_CONFIG = Object.freeze({
       STATE_KEY: 'dayigo_state_v1',
       CACHE_KEY: 'dayigo_swr_cache',
-      CACHE_VERSION: 'v259', // Bump ke 'v2' jika struktur kolom Google Sheets berubah
+      CACHE_VERSION: 'v260', // Bump ke 'v2' jika struktur kolom Google Sheets berubah
       TIMEOUT_MS: 10000    // 10 detik AbortController timeout (antisipasi cold-start GAS)
     });
 
@@ -15286,7 +15286,6 @@ function startJourneyClock() {
       renderDayiGreeting();
       syncLiveZodiac365FromSheet();
       checkIncomingSpotDeepLink();
-      if (typeof window.checkIncomingArticleDeepLink === 'function') window.checkIncomingArticleDeepLink();
       if (state.lastPick) {
         renderResult();
         showToast('Lanjut ke rencana aktif: ' + state.lastPick.first._name);
@@ -17122,6 +17121,13 @@ function startJourneyClock() {
           setTimeout(attemptOpen, 200);
         } catch (e) {}
       };
+
+      // Self-trigger safely AFTER definition AND AFTER DOM + #btnSettings listener exist
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() { window.checkIncomingArticleDeepLink(); });
+      } else {
+        setTimeout(function() { window.checkIncomingArticleDeepLink(); }, 60);
+      }
     })();
 
     function checkIncomingSpotDeepLink() {
@@ -23641,7 +23647,7 @@ function startJourneyClock() {
   <footer id="dgLockedFooter" role="contentinfo" aria-label="Footer DayiGO!">
     <button type="button" class="dg-lf-brand" onclick="if(typeof switchTab==='function') switchTab('frontpage'); window.scrollTo({top:0,behavior:'smooth'});" aria-label="Beranda DayiGO!">
       <span class="dg-lf-word">DayiGO!</span>
-      <span class="dg-lf-ver">v251</span>
+      <span class="dg-lf-ver">v260</span>
       <span class="dg-lf-tag">Independent Daily Culture</span>
     </button>
     <div class="dg-lf-right">
